@@ -12,7 +12,7 @@ BLUB.EXE est une application personnelle de suivi sportif, habillée comme un aq
 - Expérience gagnée en enregistrant une séance, des séries, des records personnels et les données quotidiennes. Les paliers de pas sont attribués une seule fois par journée.
 - Catalogue de mouvements intégré au suivi des séances ; il n’y a plus d’onglet séparé de gestion des exercices.
 - Mode local sans compte, via le stockage du navigateur.
-- Connexion Supabase par lien e-mail, stockage synchronisé, politiques RLS et publication GitHub Pages.
+- Connexion Supabase par lien e-mail, séances et relevés Datarium synchronisés, politiques RLS et publication GitHub Pages.
 - Application web installable sur iOS et Android, avec cache de démarrage pour une ouverture hors ligne après le premier chargement.
 
 ## Direction visuelle
@@ -37,11 +37,11 @@ L’application est publiée ici : <https://guyfacteur.github.io/repere-sportif-
 - **iPhone / iPad** : ouvre le lien dans Safari, touche **Partager**, puis **Sur l’écran d’accueil** et **Ajouter**.
 - **Android** : ouvre le lien dans Chrome, touche le menu **⋮**, puis **Installer l’application** ou **Ajouter à l’écran d’accueil**.
 
-L’icône AquaHUB apparaît ensuite comme une application et s’ouvre sans la barre d’adresse. Chaque téléphone conserve ses propres données dans son navigateur. Pour retrouver les mêmes données sur plusieurs appareils, il faut activer Supabase comme décrit ci-dessous ; les séances sont alors synchronisées. Dans cette version, le Datarium et l’XP restent propres à chaque appareil même lorsque les séances sont synchronisées.
+L’icône AquaHUB apparaît ensuite comme une application et s’ouvre sans la barre d’adresse. Connecte-toi avec la même adresse e-mail sur chaque appareil pour retrouver le même espace Supabase. Sans connexion Supabase, chaque téléphone conserve ses propres données.
 
 ## Activer Supabase
 
-1. Crée un projet Supabase et exécute [`supabase/schema.sql`](supabase/schema.sql) dans **SQL Editor**.
+1. Crée un projet Supabase et exécute [`supabase/schema.sql`](supabase/schema.sql) dans **SQL Editor**. Sur un projet déjà créé avec le schéma précédent, exécute [`supabase/enable-datarium-sync.sql`](supabase/enable-datarium-sync.sql) pour ajouter les relevés quotidiens.
 2. Dans **Project Settings → API**, récupère l’URL du projet et la clé publique `anon`/publishable.
 3. Crée un fichier `.env.local` à la racine :
 
@@ -50,12 +50,14 @@ L’icône AquaHUB apparaît ensuite comme une application et s’ouvre sans la 
    VITE_SUPABASE_ANON_KEY=TA_CLE_PUBLIQUE
    ```
 
-4. Active la connexion e-mail par OTP/magic link dans **Authentication → Providers**. Dans **URL Configuration**, autorise l’adresse locale et l’URL GitHub Pages.
+4. Active la connexion e-mail par OTP/magic link dans **Authentication → Providers**. Dans **URL Configuration**, définis l’adresse `https://guyfacteur.github.io/repere-sportif-v1/` comme URL principale et autorise cette adresse et `http://localhost:5173/**` dans les redirections.
 5. Redémarre le serveur Vite puis connecte-toi avec l’adresse autorisée. La première bibliothèque Supabase reçoit un jeu de mouvements de démonstration.
 
 La clé `anon`/publishable est faite pour être utilisée côté navigateur : les permissions sont contrôlées par RLS. Ne mets jamais une clé `service_role` ou un secret Supabase dans `.env.local`, dans le dépôt ou dans les variables `VITE_*`.
 
-Le sportif peut se connecter au même espace privé sur plusieurs appareils. Pour donner un accès séparé en lecture seule : invite l’adresse du lecteur dans **Supabase → Authentication → Users**, demande-lui d’ouvrir l’application et de se connecter une première fois, puis relie son profil au sportif depuis **SQL Editor** :
+Connecte-toi avec la même adresse e-mail sur tous tes appareils pour retrouver les mêmes séances, relevés Datarium et niveau d’XP. À la première connexion sur cet appareil, les séances et relevés locaux absents du cloud sont importés automatiquement ; les données déjà présentes dans Supabase restent prioritaires en cas de doublon. La copie locale n’est pas supprimée.
+
+Pour donner un accès séparé en lecture seule : invite l’adresse du lecteur dans **Supabase → Authentication → Users**, demande-lui d’ouvrir l’application et de se connecter une première fois, puis relie son profil au sportif depuis **SQL Editor** :
 
 ```sql
 update public.profiles
@@ -76,6 +78,6 @@ Vite utilise des chemins relatifs pour fonctionner aussi bien sur `nom.github.io
 
 ## Choix de données
 
-Le brouillon est sauvegardé sur l’appareil au fil de la séance. Une séance terminée est enregistrée en local, puis envoyée à Supabase lorsque la connexion cloud est active. Supabase stocke le profil, la bibliothèque, les séances, leurs exercices et leurs séries dans des tables séparées. La RPC `save_workout` sauvegarde une séance et son contenu dans une transaction.
+Le brouillon est sauvegardé sur l’appareil au fil de la séance. Une séance terminée est enregistrée localement puis envoyée à Supabase lorsque la connexion cloud est active. Supabase stocke le profil, la bibliothèque, les séances, leurs exercices et séries, ainsi que les relevés quotidiens dans des tables séparées. La RPC `save_workout` sauvegarde une séance et son contenu dans une transaction.
 
-La synchronisation cloud nécessite une session active et une connexion Internet. Realtime actualise les séances et exercices dans les autres onglets/appareils connectés. Les relevés du Datarium et le niveau d’expérience restent enregistrés localement sur l’appareil dans cette version. Un brouillon de séance en cours reste propre à l’appareil jusqu’à son enregistrement. En cas d’échec d’envoi, un message signale que la copie locale a été conservée.
+La synchronisation cloud nécessite une session active et une connexion Internet. Realtime actualise les séances, exercices et relevés Datarium sur les autres appareils connectés. L’XP est recalculée à partir des données synchronisées. Un brouillon de séance reste propre à l’appareil jusqu’à son enregistrement. En cas d’échec d’envoi, un message signale que la copie locale a été conservée.

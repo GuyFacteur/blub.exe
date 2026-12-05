@@ -10,14 +10,29 @@ import History from "./pages/History";
 import Datarium from "./pages/Datarium";
 import Evolution from "./pages/Evolution";
 import { loadLocalDailyLogs, loadLocalDraft, loadLocalExercises, loadLocalWorkouts, saveLocalDailyLogs, saveLocalDraft, saveLocalExercises, saveLocalWorkouts } from "./data/local";
-import { deleteCloudWorkout, loadCloudData, saveCloudWorkout, supabase } from "./data/cloud";
+import { deleteCloudWorkout, loadCloudData, mergeLocalDataIntoCloud, saveCloudDailyLog, saveCloudWorkout, supabase } from "./data/cloud";
 import { createWorkoutFromPlan, type PlannedSession } from "./data/trainingBlock";
 import { calculateXp } from "./lib/aquarium";
 import { formatDate } from "./lib/format";
 import type { DailyLog, Exercise, Page, Workout } from "./types";
 
-type CloudStatus = "local" | "loading" | "signedOut" | "ready";
+type CloudStatus = "local" | "loading" | "signedOut" | "ready" | "error";
 type ToastState = { message: string; kind: "success" | "error" } | null;
+
+function localSnapshot(scope: string) {
+  const workouts = new Map<string, Workout>();
+  [...loadLocalWorkouts("local"), ...loadLocalWorkouts(scope)].forEach((workout) => workouts.set(workout.id, workout));
+  const exercises = new Map<string, Exercise>();
+  [...loadLocalExercises("local"), ...loadLocalExercises(scope)].forEach((exercise) => exercises.set(exercise.name, exercise));
+  const dailyLogs = new Map<string, DailyLog>();
+  [...loadLocalDailyLogs("local"), ...loadLocalDailyLogs(scope)].forEach((log) => dailyLogs.set(log.date, log));
+  return {
+    workouts: [...workouts.values()].sort((a, b) => b.startedAt.localeCompare(a.startedAt)),
+    exercises: [...exercises.values()],
+    dailyLogs: [...dailyLogs.values()].sort((a, b) => a.date.localeCompare(b.date)),
+    draft: loadLocalDraft(scope) ?? loadLocalDraft("local"),
+  };
+}
 
 function newWorkout(): Workout {
   return { id: crypto.randomUUID(), title: `Séance du ${formatDate(new Date().toISOString(), { day: "numeric", month: "short" })}`, startedAt: new Date().toISOString(), notes: "", exercises: [] };
@@ -54,20 +69,22 @@ export default function App() {
         setWorkouts(loadLocalWorkouts("local")); setExercises(loadLocalExercises("local")); setDailyLogs(loadLocalDailyLogs("local")); setDraft(loadLocalDraft("local"));
         setCloudStatus("signedOut"); return;
       }
-      setCloudUser({ id: session.user.id, email: session.user.email ?? "Compte connecté" }); setCloudRole("viewer"); setCloudStatus("loading");
+      setCloudUser({ id: session.user.id, email: session.user.email ?? "Compte connecté" }); setCloudRole("athlete"); setCloudStatus("loading");
       setLocalScope(session.user.id);
-      setWorkouts(loadLocalWorkouts(session.user.id)); setExercises(loadLocalExercises(session.user.id)); setDailyLogs(loadLocalDailyLogs(session.user.id)); setDraft(loadLocalDraft(session.user.id));
+      const local = localSnapshot(session.user.id);
+      setWorkouts(local.workouts); setExercises(local.exercises); setDailyLogs(local.dailyLogs); setDraft(local.draft);
       try {
-        const data = await loadCloudData();
+        const cloud = await loadCloudData();
+        const data = await mergeLocalDataIntoCloud(local, cloud);
         if (!active || currentVersion !== syncVersion) return;
-        setExercises(data.exercises); setWorkouts(data.workouts); setCloudRole(data.role);
+        setExercises(data.exercises); setWorkouts(data.workouts); setDailyLogs(data.dailyLogs); setCloudRole(data.role);
         if (data.role === "viewer") setDraft(null);
-        saveLocalExercises(data.exercises, session.user.id); saveLocalWorkouts(data.workouts, session.user.id);
+        saveLocalExercises(data.exercises, session.user.id); saveLocalWorkouts(data.workouts, session.user.id); saveLocalDailyLogs(data.dailyLogs, session.user.id);
         setCloudStatus("ready");
       } catch (error) {
         if (!active || currentVersion !== syncVersion) return;
-        setCloudStatus("ready");
-        setToast({ kind: "error", message: `Lecture Supabase impossible : ${error instanceof Error ? error.message : "erreur inconnue"}` });
+        setCloudStatus("error");
+        setToast({ kind: "error", message: `Synchronisation Supabase impossible : ${error instanceof Error ? error.message : "erreur inconnue"}. Ta copie locale est conservée.` });
       }
     };
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -89,12 +106,14 @@ export default function App() {
       try {
         const data = await loadCloudData();
         if (!active) return;
-        setExercises(data.exercises); setWorkouts(data.workouts); setCloudRole(data.role);
+        setExercises(data.exercises); setWorkouts(data.workouts); setDailyLogs(data.dailyLogs); setCloudRole(data.role);
+        saveLocalExercises(data.exercises, cloudUser.id); saveLocalWorkouts(data.workouts, cloudUser.id); saveLocalDailyLogs(data.dailyLogs, cloudUser.id);
       } catch { /* conserve la copie locale déjà affichée */ }
     };
     const channel = client.channel(`repere-${cloudUser.id}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "workouts" }, () => { void refresh(); })
       .on("postgres_changes", { event: "*", schema: "public", table: "exercises" }, () => { void refresh(); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "daily_logs" }, () => { void refresh(); })
       .subscribe();
     return () => { active = false; void client.removeChannel(channel); };
   }, [cloudStatus, cloudUser]);
@@ -133,7 +152,14 @@ export default function App() {
   };
   const saveDailyLog = (value: DailyLog) => {
     setDailyLogs((current) => [...current.filter((item) => item.date !== value.date), value].sort((a, b) => a.date.localeCompare(b.date)));
-    setToast({ kind: "success", message: "Relevé Datarium enregistré sur cet appareil." });
+    if (supabase && cloudUser && cloudRole === "athlete") {
+      setToast({ kind: "success", message: "Relevé enregistré, synchronisation en cours…" });
+      void saveCloudDailyLog(value)
+        .then(() => setToast({ kind: "success", message: "Relevé Datarium synchronisé." }))
+        .catch((error: unknown) => setToast({ kind: "error", message: `Relevé gardé sur cet appareil, mais non synchronisé : ${error instanceof Error ? error.message : "erreur Supabase"}` }));
+    } else {
+      setToast({ kind: "success", message: "Relevé Datarium enregistré sur cet appareil." });
+    }
   };
   const removeWorkout = (value: Workout) => {
     if (!window.confirm(`Supprimer définitivement la séance « ${value.title} » ?`)) return;
@@ -146,7 +172,10 @@ export default function App() {
     if (!supabase || !email.trim()) return;
     setAuthBusy(true); setAuthMessage("");
     try {
-      const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: window.location.href.split("#")[0] } });
+      const { error } = await supabase.auth.signInWithOtp({
+        email: email.trim(),
+        options: { emailRedirectTo: `${window.location.origin}${window.location.pathname}` },
+      });
       setAuthMessage(error ? error.message : "Lien envoyé. Consulte ta boîte mail pour te connecter.");
     } catch (error) {
       setAuthMessage(error instanceof Error ? error.message : "Le lien n’a pas pu être envoyé.");
@@ -166,7 +195,7 @@ export default function App() {
     </section><div className="auth-foot">SUIVI SPORTIF · SIMPLE ET PERSONNEL</div></div>;
   }
 
-  const cloudLabel = !supabase ? "Sur cet appareil" : readOnly ? "Lecture seule" : cloudStatus === "ready" ? "Synchronisé" : "Connexion locale";
+  const cloudLabel = !supabase ? "Sur cet appareil" : readOnly ? "Lecture seule" : cloudStatus === "ready" ? "Synchronisé" : cloudStatus === "error" ? "À synchroniser" : "Connexion locale";
   return <AppShell page={page} onNavigate={setPage} onStart={readOnly ? undefined : startWorkout} startLabel={hasDraftProgress(draft) ? "Reprendre la séance" : "Nouvelle séance"} readOnly={readOnly} cloudLabel={cloudLabel} onLogout={supabase && cloudUser ? logout : undefined}>
     {page === "home" && <Dashboard workouts={workouts} onStart={readOnly ? undefined : startWorkout} onNavigate={setPage} hasDraft={!readOnly && hasDraftProgress(draft)} dailyLogs={dailyLogs} xp={xp} levelScope={cloudUser?.id ?? localScope}/>}
     {page === "lab" && <LabO hasDraft={!readOnly && hasDraftProgress(draft)} draftTitle={draft?.title} onStart={startPlannedWorkout} onResume={() => setPage("workout")}/>}

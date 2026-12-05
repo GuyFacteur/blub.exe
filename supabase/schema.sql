@@ -13,6 +13,17 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.daily_logs (
+  owner_id uuid not null references public.profiles(id) on delete cascade,
+  log_date date not null,
+  body_weight numeric(5, 1) check (body_weight is null or body_weight between 20 and 350),
+  calories integer check (calories is null or calories between 0 and 20000),
+  steps integer check (steps is null or steps between 0 and 100000),
+  created_at timestamptz not null default now(),
+  primary key (owner_id, log_date),
+  check (body_weight is not null or calories is not null or steps is not null)
+);
+
 create table if not exists public.exercises (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references public.profiles(id) on delete cascade,
@@ -58,9 +69,9 @@ create table if not exists public.sets (
   unique (workout_exercise_id, set_number)
 );
 
-revoke all on public.profiles, public.exercises, public.workouts, public.workout_exercises, public.sets from anon, public;
+revoke all on public.profiles, public.exercises, public.workouts, public.workout_exercises, public.sets, public.daily_logs from anon, public;
 grant select on public.profiles to authenticated;
-grant select, insert, update, delete on public.exercises, public.workouts, public.workout_exercises, public.sets to authenticated;
+grant select, insert, update, delete on public.exercises, public.workouts, public.workout_exercises, public.sets, public.daily_logs to authenticated;
 
 create index if not exists workouts_owner_started_idx on public.workouts(owner_id, started_at desc);
 create unique index if not exists exercises_owner_name_idx on public.exercises(owner_id, name);
@@ -79,6 +90,14 @@ $$;
 do $$
 begin
   alter publication supabase_realtime add table public.exercises;
+exception
+  when duplicate_object then null;
+  when undefined_object then null;
+end;
+$$;
+do $$
+begin
+  alter publication supabase_realtime add table public.daily_logs;
 exception
   when duplicate_object then null;
   when undefined_object then null;
@@ -140,6 +159,7 @@ alter table public.exercises enable row level security;
 alter table public.workouts enable row level security;
 alter table public.workout_exercises enable row level security;
 alter table public.sets enable row level security;
+alter table public.daily_logs enable row level security;
 
 drop policy if exists "Members can read profiles" on public.profiles;
 create policy "Members can read profiles" on public.profiles
@@ -171,6 +191,13 @@ create policy "Members can read sets" on public.sets
   for select to authenticated using (public.is_profile_member(owner_id));
 drop policy if exists "Athlete manages sets" on public.sets;
 create policy "Athlete manages sets" on public.sets
+  for all to authenticated using (public.is_profile_owner(owner_id)) with check (public.is_profile_owner(owner_id));
+
+drop policy if exists "Members can read daily logs" on public.daily_logs;
+create policy "Members can read daily logs" on public.daily_logs
+  for select to authenticated using (public.is_profile_member(owner_id));
+drop policy if exists "Athlete manages daily logs" on public.daily_logs;
+create policy "Athlete manages daily logs" on public.daily_logs
   for all to authenticated using (public.is_profile_owner(owner_id)) with check (public.is_profile_owner(owner_id));
 
 create or replace function public.save_workout(p_workout jsonb)
