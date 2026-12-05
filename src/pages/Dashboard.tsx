@@ -24,7 +24,7 @@ export default function Dashboard({ workouts, onStart, onNavigate, hasDraft, dai
         <img className="level-widget-background" src="./images/aquahub-widget-bg.png" alt="" />
         <div className="level-widget-content">
           <div className="level-widget-stage">
-            <div className="level-widget-fish"><Blub size={190} level={xp.level}/></div>
+            <div className="level-widget-fish"><img src="./images/blub-goldfish.png" alt="" className="level-widget-fish-art" /></div>
             <div className="level-widget-profile"><strong>Blub</strong><span>{xp.name}</span><div className="level-widget-level">Lv. <b>{xp.level}</b></div></div>
           </div>
           <section className="level-widget-gauge" aria-label="Expérience de Blub">

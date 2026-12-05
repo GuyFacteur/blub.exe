@@ -37,20 +37,18 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
     repeating-linear-gradient(175deg, transparent 0 96px, rgba(255,255,255,.085) 97px 99px, transparent 100px 176px);
   animation: water-glow 14s ease-in-out infinite alternate;
 }
-.aquarium-bubbles { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.aquarium-bubbles span {
-  position: absolute; bottom: -62px; left: 17%; width: 18px; height: 18px;
-  border: 1px solid rgba(255,255,255,.78); border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.98) 0 1px, rgba(225,252,255,.3) 26%, rgba(81,195,220,.1) 76%);
-  box-shadow: inset 2px 2px 5px rgba(255,255,255,.7), 0 0 15px rgba(255,255,255,.28);
-  animation: bubble-rise 18s linear infinite;
+.aquarium-bubbles { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; contain: strict; }
+.aquarium-bubble-sprite {
+  position: absolute; bottom: -58px; display: block; border-radius: 50%; background-repeat: no-repeat;
+  filter: drop-shadow(0 1px 5px rgba(95,235,255,.3)); pointer-events: none; will-change: transform, opacity;
+  animation: aqua-bubble-rise linear both;
 }
-.aquarium-bubbles span:nth-child(2) { left: 36%; width: 10px; height: 10px; animation-duration: 22s; animation-delay: -8s; }
-.aquarium-bubbles span:nth-child(3) { left: 56%; width: 24px; height: 24px; animation-duration: 24s; animation-delay: -13s; }
-.aquarium-bubbles span:nth-child(4) { left: 72%; width: 12px; height: 12px; animation-duration: 19s; animation-delay: -4s; }
-.aquarium-bubbles span:nth-child(5) { left: 88%; width: 20px; height: 20px; animation-duration: 27s; animation-delay: -17s; }
-.aquarium-bubbles span:nth-child(6) { left: 8%; width: 8px; height: 8px; animation-duration: 21s; animation-delay: -11s; }
-@keyframes bubble-rise { 0% { transform: translate3d(0,0,0) scale(.8); opacity: 0; } 12% { opacity: .48; } 74% { opacity: .3; } 100% { transform: translate3d(22px,-115vh,0) scale(1.16); opacity: 0; } }
+@keyframes aqua-bubble-rise {
+  0% { transform: translate3d(0,0,0) scale(.82); opacity: 0; }
+  10% { opacity: var(--bubble-opacity); }
+  72% { opacity: calc(var(--bubble-opacity) * .82); }
+  100% { transform: translate3d(var(--bubble-drift),-115vh,0) scale(1.12); opacity: 0; }
+}
 @keyframes water-glow { from { opacity: .72; } to { opacity: 1; } }
 @keyframes blub-swim { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-5px) rotate(1deg); } }
 @keyframes glass-shimmer { from { transform: translateX(-140%) skewX(-18deg); } to { transform: translateX(260%) skewX(-18deg); } }
@@ -293,7 +291,7 @@ input::placeholder, textarea::placeholder { color: #86a4b0; }
   .welcome-row h1 { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .aquarium-bubbles span, .app-shell::before, .sidebar-fish, .hero-fish, .empty-trophy .blub-fish, .welcome-row::after { animation: none !important; }
+  .aquarium-bubble-sprite, .app-shell::before, .sidebar-fish, .hero-fish, .empty-trophy .blub-fish, .welcome-row::after { animation: none !important; }
 }
 
 /* AquaHUB */
@@ -650,7 +648,7 @@ input::placeholder, textarea::placeholder { color: #86a4b0; }
 .level-widget-content { position: relative; z-index: 2; min-height: 300px; color: #fff; font-family: "Segoe UI", "Segoe UI Variable", Tahoma, sans-serif; font-variant-numeric: tabular-nums; font-synthesis: none; }
 .level-widget-stage { position: absolute; inset: 0 0 83px; }
 .level-widget-fish { position: absolute; top: 0; left: 3%; width: 57%; height: 100%; display: grid; place-items: center; }
-.level-widget-fish .blub-fish { display: block; width: min(100%,220px); height: auto; filter: drop-shadow(0 8px 8px rgba(0,34,81,.34)) drop-shadow(0 0 12px rgba(164,255,255,.47)); }
+.level-widget-fish-art { display: block; width: min(100%,280px); height: auto; object-fit: contain; filter: drop-shadow(0 8px 8px rgba(0,34,81,.34)) drop-shadow(0 0 12px rgba(164,255,255,.47)); animation: blub-swim 3.8s ease-in-out infinite; }
 .level-widget-profile { position: absolute; top: 8%; right: 8%; width: 40%; display: grid; justify-items: center; gap: 5px; text-align: center; }
 .level-widget-profile>strong { color: #fff; font: 700 clamp(21px,2.2vw,27px)/1.1 "Segoe UI", "Segoe UI Variable", Tahoma, sans-serif; text-shadow: 0 2px 6px rgba(0,41,95,.65); }
 .level-widget-profile>span { max-width: 100%; color: rgba(235,252,255,.94); font: 600 10px/1.2 "Segoe UI", "Segoe UI Variable", Tahoma, sans-serif; text-shadow: 0 1px 4px rgba(0,38,87,.7); }
@@ -672,7 +670,7 @@ input::placeholder, textarea::placeholder { color: #86a4b0; }
   .hub-level-panel.level-widget, .level-widget-content { min-height: 278px; }
   .level-widget-stage { bottom: 82px; }
   .level-widget-fish { left: 1%; width: 56%; }
-  .level-widget-fish .blub-fish { width: min(100%,178px); }
+  .level-widget-fish-art { width: min(100%,220px); }
   .level-widget-profile { top: 7%; right: 5%; width: 42%; gap: 4px; }
   .level-widget-profile>strong { font-size: 21px; }
   .level-widget-profile>span { font-size: 9px; }

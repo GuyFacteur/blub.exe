@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { CircleHelp, LogOut, Plus } from "lucide-react";
+import BubbleField from "./BubbleField";
 import type { Page } from "../types";
 
 const navigation: { id: Page; label: string; image: string }[] = [
@@ -27,7 +28,7 @@ export default function AppShell({ page, onNavigate, onStart, startLabel, childr
   const activeId = active?.id;
   return (
     <div className="app-shell">
-      <div className="aquarium-bubbles" aria-hidden="true"><span /><span /><span /><span /><span /><span /></div>
+      <BubbleField />
       <aside className="sidebar">
         <button className="brand" onClick={() => onNavigate("home")} aria-label="Aller à AquaHUB">
           <img src="./images/blub-app-icon.png" alt="" className="brand-app-icon" />
