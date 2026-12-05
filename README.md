@@ -13,7 +13,7 @@ BLUB.EXE est une application personnelle de suivi sportif, habillée comme un aq
 - Catalogue de mouvements intégré au suivi des séances ; il n’y a plus d’onglet séparé de gestion des exercices.
 - Mode local sans compte, via le stockage du navigateur.
 - Connexion Supabase par lien e-mail, stockage synchronisé, politiques RLS et publication GitHub Pages.
-- Manifeste et cache de démarrage pour une future utilisation installable.
+- Application web installable sur iOS et Android, avec cache de démarrage pour une ouverture hors ligne après le premier chargement.
 
 ## Direction visuelle
 
@@ -29,6 +29,15 @@ pnpm dev
 ```
 
 Sans configuration Supabase, les séances, exercices et relevés Datarium restent dans le navigateur courant. Ce mode convient pour essayer l’application, mais ne synchronise pas plusieurs appareils. Le stockage local peut être effacé par le navigateur.
+
+## Installer sur un téléphone
+
+L’application est publiée ici : <https://guyfacteur.github.io/repere-sportif-v1/>. Ouvre ce lien dans le navigateur du téléphone, puis ajoute AquaHUB à l’écran d’accueil :
+
+- **iPhone / iPad** : ouvre le lien dans Safari, touche **Partager**, puis **Sur l’écran d’accueil** et **Ajouter**.
+- **Android** : ouvre le lien dans Chrome, touche le menu **⋮**, puis **Installer l’application** ou **Ajouter à l’écran d’accueil**.
+
+L’icône AquaHUB apparaît ensuite comme une application et s’ouvre sans la barre d’adresse. Chaque téléphone conserve ses propres données dans son navigateur. Pour retrouver les mêmes données sur plusieurs appareils, il faut activer Supabase comme décrit ci-dessous ; les séances sont alors synchronisées. Dans cette version, le Datarium et l’XP restent propres à chaque appareil même lorsque les séances sont synchronisées.
 
 ## Activer Supabase
 

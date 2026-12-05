@@ -1,5 +1,13 @@
-const CACHE = "aquahub-shell-v4";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./images/blub-app-icon.png"];
+const CACHE = "aquahub-shell-v5";
+const SHELL = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./images/blub-app-icon.png",
+  "./images/pwa/blub-icon-180.png",
+  "./images/pwa/blub-icon-192.png",
+  "./images/pwa/blub-icon-512.png",
+];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
   self.skipWaiting();

@@ -1,14 +1,17 @@
 {
   "name": "AquaHUB",
   "short_name": "AquaHUB",
+  "id": "./",
   "description": "AquaHUB, Datarium et suivi de tes entraînements dans un aquarium vivant.",
   "lang": "fr-FR",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "background_color": "#087fc0",
   "theme_color": "#087fc0",
   "icons": [
-    { "src": "./images/blub-app-icon.png", "sizes": "1254x1254", "type": "image/png", "purpose": "any" }
+    { "src": "./images/pwa/blub-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./images/pwa/blub-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }
