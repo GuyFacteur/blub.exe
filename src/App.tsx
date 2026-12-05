@@ -168,7 +168,7 @@ export default function App() {
 
   const cloudLabel = !supabase ? "Sur cet appareil" : readOnly ? "Lecture seule" : cloudStatus === "ready" ? "Synchronisé" : "Connexion locale";
   return <AppShell page={page} onNavigate={setPage} onStart={readOnly ? undefined : startWorkout} startLabel={hasDraftProgress(draft) ? "Reprendre la séance" : "Nouvelle séance"} readOnly={readOnly} cloudLabel={cloudLabel} onLogout={supabase && cloudUser ? logout : undefined}>
-    {page === "home" && <Dashboard workouts={workouts} onStart={readOnly ? undefined : startWorkout} onNavigate={setPage} hasDraft={!readOnly && hasDraftProgress(draft)} dailyLogs={dailyLogs} xp={xp}/>}
+    {page === "home" && <Dashboard workouts={workouts} onStart={readOnly ? undefined : startWorkout} onNavigate={setPage} hasDraft={!readOnly && hasDraftProgress(draft)} dailyLogs={dailyLogs} xp={xp} levelScope={cloudUser?.id ?? localScope}/>}
     {page === "lab" && <LabO hasDraft={!readOnly && hasDraftProgress(draft)} draftTitle={draft?.title} onStart={startPlannedWorkout} onResume={() => setPage("workout")}/>}
     {page === "workout" && !readOnly && draft && <WorkoutTracker draft={draft} exercises={exercises} workouts={workouts} onChange={setDraft} onSave={finishWorkout} onCancel={() => setPage("lab")}/>}
     {page === "workout" && !readOnly && !draft && <div className="empty-state"><div className="empty-plus"><Dumbbell size={19}/></div><strong>Prêt à t’entraîner ?</strong><span>Crée une séance et note tes performances en direct.</span><button className="button button-primary" onClick={startWorkout}><Dumbbell size={15}/> Démarrer une séance</button></div>}

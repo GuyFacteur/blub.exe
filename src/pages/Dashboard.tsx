@@ -1,12 +1,54 @@
-import { Activity, ArrowRight, Award, Flame, Footprints, Scale, Trophy, Utensils } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Activity, ArrowRight, Award, Flame, Footprints, Scale, Sparkles, Trophy, Utensils } from "lucide-react";
 import Blub from "../components/Blub";
-import { calculateXp, effectiveSets, evolutions, getLocalDateKey, levelThreshold } from "../lib/aquarium";
+import EvolutionSprite from "../components/EvolutionSprite";
+import { getBlubEvolution } from "../data/evolutions";
+import { calculateXp, effectiveSets, getLocalDateKey, levelThreshold } from "../lib/aquarium";
 import { formatWeight, getWeekStart, workoutVolume } from "../lib/format";
 import type { DailyLog, Page, Workout } from "../types";
 
-type Props = { workouts: Workout[]; onStart?: () => void; onNavigate: (page: Page) => void; hasDraft: boolean; dailyLogs: DailyLog[]; xp: ReturnType<typeof calculateXp> };
+type Props = { workouts: Workout[]; onStart?: () => void; onNavigate: (page: Page) => void; hasDraft: boolean; dailyLogs: DailyLog[]; xp: ReturnType<typeof calculateXp>; levelScope: string };
 
-export default function Dashboard({ workouts, onStart, onNavigate, hasDraft, dailyLogs, xp }: Props) {
+export default function Dashboard({ workouts, onStart, onNavigate, hasDraft, dailyLogs, xp, levelScope }: Props) {
+  const [displayLevel, setDisplayLevel] = useState(xp.level);
+  const [meterFillOverride, setMeterFillOverride] = useState<number | null>(null);
+  const [isLevelingUp, setIsLevelingUp] = useState(false);
+  const [celebrationLevel, setCelebrationLevel] = useState<number | null>(null);
+
+  useEffect(() => {
+    const storageKey = `blub:last-seen-level:${levelScope}`;
+    let previousLevel: number | null = null;
+    try {
+      const savedLevel = window.localStorage.getItem(storageKey);
+      if (savedLevel !== null && Number.isFinite(Number(savedLevel))) previousLevel = Number(savedLevel);
+      window.localStorage.setItem(storageKey, String(xp.level));
+    } catch { /* The leveling display still works when storage is unavailable. */ }
+
+    if (previousLevel !== null && xp.level > previousLevel) {
+      setDisplayLevel(previousLevel);
+      setMeterFillOverride(1);
+      setIsLevelingUp(true);
+      setCelebrationLevel(null);
+      const revealTimer = window.setTimeout(() => {
+        setDisplayLevel(xp.level);
+        setIsLevelingUp(false);
+        setCelebrationLevel(xp.level);
+      }, 950);
+      const resetMeterTimer = window.setTimeout(() => setMeterFillOverride(null), 1350);
+      const dismissTimer = window.setTimeout(() => setCelebrationLevel(null), 4400);
+      return () => {
+        window.clearTimeout(revealTimer);
+        window.clearTimeout(resetMeterTimer);
+        window.clearTimeout(dismissTimer);
+      };
+    }
+
+    setDisplayLevel(xp.level);
+    setMeterFillOverride(null);
+    setIsLevelingUp(false);
+    setCelebrationLevel(null);
+  }, [levelScope, xp.level]);
+
   const todayKey = getLocalDateKey(new Date());
   const today = dailyLogs.find((log) => log.date === todayKey);
   const weekStart = getWeekStart(new Date());
@@ -17,27 +59,30 @@ export default function Dashboard({ workouts, onStart, onNavigate, hasDraft, dai
   const nextEvolution = Math.min(30, xp.level + 1);
   const nextMilestones = [xp.level + 1, xp.level + 3, xp.level + 6, 10, 20, 30].filter((level, index, list) => level > xp.level && level <= 30 && list.indexOf(level) === index).slice(0, 5);
   const recent = [...workouts].filter((workout) => Boolean(workout.endedAt)).sort((a, b) => b.startedAt.localeCompare(a.startedAt)).slice(0, 3);
+  const displayedEvolution = getBlubEvolution(displayLevel);
+  const shownProgress = meterFillOverride ?? xp.progress;
 
   return <div className="dashboard page-enter aquahub-page">
     <section className="hub-overview-grid">
       <article className="panel hub-level-panel">
         <img className="level-widget-background" src="./images/aquahub-widget-bg.png" alt="" />
-        <div className="level-widget-content">
+        <div className={`level-widget-content ${isLevelingUp ? "is-leveling-up" : ""}`}>
           <div className="level-widget-stage">
-            <div className="level-widget-fish"><img src="./images/blub-goldfish.png" alt="" className="level-widget-fish-art" /></div>
-            <div className="level-widget-profile"><strong>Blub</strong><span>{xp.name}</span><div className="level-widget-level">Lv. <b>{xp.level}</b></div></div>
+            <div className={`level-widget-fish ${isLevelingUp ? "is-leveling-up" : ""}`}><EvolutionSprite level={displayLevel} className="level-widget-fish-art" /></div>
+            <div className="level-widget-profile"><strong>Blub</strong><span>{displayedEvolution.name}</span><div className="level-widget-level">Lv. <b>{displayLevel}</b></div></div>
           </div>
           <section className="level-widget-gauge" aria-label="Expérience de Blub">
             <div className="level-widget-gauge-heading"><strong>EXP</strong><span>{xp.level < 30 ? `${xp.currentXp.toLocaleString("fr-FR")} / ${xp.neededXp.toLocaleString("fr-FR")} XP` : "Niveau maximum"}</span></div>
-            <div className="level-widget-meter" role="progressbar" aria-label={`Progression de Blub vers le niveau ${Math.min(30, xp.level + 1)}`} aria-valuenow={xp.level < 30 ? xp.currentXp : xp.neededXp} aria-valuemin={0} aria-valuemax={Math.max(1, xp.neededXp)}>
+            <div className="level-widget-meter" role="progressbar" aria-label={`Progression de Blub vers le niveau ${Math.min(30, displayLevel + 1)}`} aria-valuenow={xp.level < 30 ? meterFillOverride === 1 ? xp.neededXp : xp.currentXp : xp.neededXp} aria-valuemin={0} aria-valuemax={Math.max(1, xp.neededXp)}>
               <img src="./images/aqua-xp-frame.png" alt="" className="level-widget-meter-art" />
               <span className="level-widget-meter-mask" />
-              <span className="level-widget-meter-fill" style={{ width: `${xp.progress * 80}%` }} />
+              <span className="level-widget-meter-fill" style={{ width: `${shownProgress * 80}%` }} />
             </div>
             <div className="level-widget-gauge-footer"><span>{xp.totalXp.toLocaleString("fr-FR")} XP cumulés</span><span>+{xp.todayXp.toLocaleString("fr-FR")} XP aujourd’hui</span></div>
           </section>
           <button className="level-widget-link" onClick={() => onNavigate("progress")}>Voir les évolutions <ArrowRight size={13}/></button>
         </div>
+        {celebrationLevel !== null && <div className="level-up-celebration" role="status" aria-live="polite"><Sparkles size={16}/><span><strong>BLUB A ÉVOLUÉ !</strong><small>{getBlubEvolution(celebrationLevel).name}</small></span><Sparkles size={16}/></div>}
       </article>
 
       <article className="panel daily-summary-panel">
@@ -69,7 +114,7 @@ export default function Dashboard({ workouts, onStart, onNavigate, hasDraft, dai
 
       <article className="panel evolution-preview-panel"><div className="panel-heading"><div><div className="eyebrow">CODEX D’ÉVOLUTION</div><h2>30 formes pour Blub</h2></div><button className="text-button" onClick={() => onNavigate("progress")}>Explorer <ArrowRight size={14}/></button></div>
         <div className="evolution-preview-current"><div className="evolution-preview-orb"><Blub size={100} level={xp.level}/></div><div><small>APPARENCE ACTUELLE</small><strong>{xp.name}</strong><span>Niveau {xp.level} / 30</span></div></div>
-        <div className="evolution-next-card"><div className="locked-look"><Blub size={45} level={nextEvolution}/></div><div><small>PROCHAINE APPARENCE</small><strong>{xp.level < 30 ? evolutions[nextEvolution - 1] : "Collection complète"}</strong><span>{xp.level < 30 ? `${Math.max(0, nextLevelXp - xp.totalXp)} XP restants` : "Blub est au sommet."}</span></div></div>
+        <div className="evolution-next-card"><div className="locked-look"><Blub size={45} level={nextEvolution}/></div><div><small>PROCHAINE APPARENCE</small><strong>{xp.level < 30 ? getBlubEvolution(nextEvolution).name : "Collection complète"}</strong><span>{xp.level < 30 ? `${Math.max(0, nextLevelXp - xp.totalXp)} XP restants` : "Blub est au sommet."}</span></div></div>
         <div className="evolution-milestone-list" aria-label="Prochains paliers">{nextMilestones.map((stage) => <div key={stage} className={stage === nextEvolution ? "active" : ""}><Blub size={38} level={stage}/><span>Niv. {stage}</span></div>)}</div>
       </article>
     </section>

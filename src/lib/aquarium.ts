@@ -1,10 +1,5 @@
 import type { DailyLog, Workout, WorkoutExercise } from "../types";
-
-export const evolutions = [
-  "Œuf de Blub", "Éclosion", "Mini Blub", "Bébé nageur", "Blub Juvénile", "Blub Actif", "Blub Alerte", "Blub Évolué", "Blub Étincelant", "Blub Sportif",
-  "Blub Corallien", "Blub Plongeur", "Blub Voltigeur", "Blub Solaire", "Blub Ninja", "Blub Corsaire", "Blub Gardien", "Blub Mécanique", "Blub Astronaute", "Blub Fantôme",
-  "Blub Mage", "Blub Draconique", "Blub DJ des abysses", "Blub Monarque", "Blub Cyber", "Blub Céleste", "Blub Cristallin", "Blub Divin", "Blub Nébuleux", "Blub Galactique",
-] as const;
+import { getBlubEvolution } from "../data/evolutions";
 
 export const levelThreshold = (level: number) => {
   let total = 0;
@@ -19,8 +14,8 @@ export const getLevelState = (totalXp: number) => {
   const next = level < 30 ? levelThreshold(level + 1) : floor;
   return {
     level,
-    name: evolutions[level - 1],
-    nextName: level < 30 ? evolutions[level] : null,
+    name: getBlubEvolution(level).name,
+    nextName: level < 30 ? getBlubEvolution(level + 1).name : null,
     currentXp: Math.max(0, totalXp - floor),
     neededXp: Math.max(0, next - floor),
     progress: level < 30 ? Math.min(1, Math.max(0, (totalXp - floor) / (next - floor))) : 1,
