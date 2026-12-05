@@ -1,14 +1,14 @@
 {
   "name": "Blub.exe — aquarium sportif",
   "short_name": "Blub.exe",
-  "description": "Ton aquarium sportif pour suivre tes entraînements et tes performances.",
+  "description": "AquaHUB, Datarium et suivi de tes entraînements dans un aquarium vivant.",
   "lang": "fr-FR",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#b9eff7",
-  "theme_color": "#b9eff7",
+  "background_color": "#087fc0",
+  "theme_color": "#087fc0",
   "icons": [
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "./images/blub-app-icon.png", "sizes": "1254x1254", "type": "image/png", "purpose": "any" }
   ]
 }

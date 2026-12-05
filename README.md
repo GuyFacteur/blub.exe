@@ -1,21 +1,23 @@
-# BLUB.EXE — aquarium sportif
+# BLUB.EXE — AquaHUB sportif
 
-Blub.exe est une application personnelle de suivi sportif qui mélange les panneaux vitrés et reflets lumineux de l’ère Windows Aero avec un aquarium numérique optimiste. Blub, le petit poisson mascotte, accompagne tes séances et tes progrès.
+BLUB.EXE est une application personnelle de suivi sportif, habillée comme un aquarium numérique lumineux. La mascotte Blub évolue à travers 30 apparences en gagnant de l’expérience.
 
 ## Fonctionnalités
 
-- Tableau de bord avec séances, volume, activité de la semaine et meilleurs repères.
-- Entraînement rapide : exercices, séries, répétitions, charges, RPE, notes et brouillon sauvegardé automatiquement.
+- **AquaHUB** : niveau et expérience de Blub, évolution de sa forme, bilan de la semaine et repères du jour.
+- **Le Lab’O** : séances, séries, répétitions, charges, RPE, notes et brouillon sauvegardé automatiquement.
 - Historique consultable, modifiable et supprimable.
-- Bibliothèque d’exercices avec recherche, filtres et édition.
-- Graphiques de progression par exercice ou toutes séances confondues.
+- **Datarium** : relevés quotidiens du poids du corps, des calories consommées et des pas, avec graphiques sur 14 jours.
+- **EvoLution** : séances, séries effectives, volume hebdomadaire et répartition musculaire sur les 4 dernières semaines.
+- Expérience gagnée en enregistrant une séance, des séries, des records personnels et les données quotidiennes. Les paliers de pas sont attribués une seule fois par journée.
+- Catalogue de mouvements intégré au suivi des séances ; il n’y a plus d’onglet séparé de gestion des exercices.
 - Mode local sans compte, via le stockage du navigateur.
 - Connexion Supabase par lien e-mail, stockage synchronisé, politiques RLS et publication GitHub Pages.
 - Manifeste et cache de démarrage pour une future utilisation installable.
 
 ## Direction visuelle
 
-L’interface utilise une palette océan, cyan et turquoise, des panneaux translucides inspirés d’Aero, des bulles animées légères et une mascotte vectorielle intégrée. Les animations respectent la préférence de réduction des mouvements du système.
+L’interface utilise les icônes fournies, un fond sous-marin, des panneaux translucides et des bulles animées. Les 30 variantes de Blub sont dessinées en SVG et les animations respectent la préférence de réduction des mouvements du système.
 
 ## Lancer en local
 
@@ -26,7 +28,7 @@ pnpm install
 pnpm dev
 ```
 
-Sans configuration Supabase, les séances et exercices sont conservés dans le navigateur courant. Ce mode convient pour essayer l’application, mais ne synchronise pas plusieurs appareils. Le stockage local peut être effacé par le navigateur : utilise l’intégration Supabase pour conserver et partager les données en ligne.
+Sans configuration Supabase, les séances, exercices et relevés Datarium restent dans le navigateur courant. Ce mode convient pour essayer l’application, mais ne synchronise pas plusieurs appareils. Le stockage local peut être effacé par le navigateur.
 
 ## Activer Supabase
 
@@ -52,7 +54,7 @@ set owner_id = 'UUID_DU_SPORTIF'::uuid, role = 'viewer'
 where id = 'UUID_DU_LECTEUR'::uuid;
 ```
 
-Les UUID sont visibles dans `auth.users`. Le lecteur voit le tableau de bord, les séances, les exercices et la progression. L’application masque ses commandes d’édition, et les politiques RLS bloquent aussi les écritures au niveau de la base. Le compte du sportif conserve seul les droits de modification.
+Les UUID sont visibles dans `auth.users`. Le lecteur voit AquaHUB, les séances, Datarium et EvoLution. L’application masque ses commandes d’édition, et les politiques RLS bloquent aussi les écritures au niveau de la base. Le compte du sportif conserve seul les droits de modification.
 
 ## Publier sur GitHub Pages
 
@@ -67,4 +69,4 @@ Vite utilise des chemins relatifs pour fonctionner aussi bien sur `nom.github.io
 
 Le brouillon est sauvegardé sur l’appareil au fil de la séance. Une séance terminée est enregistrée en local, puis envoyée à Supabase lorsque la connexion cloud est active. Supabase stocke le profil, la bibliothèque, les séances, leurs exercices et leurs séries dans des tables séparées. La RPC `save_workout` sauvegarde une séance et son contenu dans une transaction.
 
-La synchronisation cloud nécessite une session active et une connexion Internet. Realtime actualise les séances et exercices dans les autres onglets/appareils connectés. Un brouillon de séance en cours reste propre à l’appareil jusqu’à son enregistrement. En cas d’échec d’envoi, un message signale que la copie locale a été conservée.
+La synchronisation cloud nécessite une session active et une connexion Internet. Realtime actualise les séances et exercices dans les autres onglets/appareils connectés. Les relevés du Datarium et le niveau d’expérience restent enregistrés localement sur l’appareil dans cette version. Un brouillon de séance en cours reste propre à l’appareil jusqu’à son enregistrement. En cas d’échec d’envoi, un message signale que la copie locale a été conservée.

@@ -18,6 +18,7 @@ export type WorkoutExercise = {
   id: string;
   exerciseId: string;
   exerciseName: string;
+  muscleGroup?: string;
   note?: string;
   sets: TrainingSet[];
 };
@@ -31,4 +32,11 @@ export type Workout = {
   exercises: WorkoutExercise[];
 };
 
-export type Page = "home" | "workout" | "history" | "exercises" | "progress";
+export type DailyLog = {
+  date: string;
+  bodyWeight?: number;
+  calories?: number;
+  steps?: number;
+};
+
+export type Page = "home" | "workout" | "history" | "datarium" | "progress";

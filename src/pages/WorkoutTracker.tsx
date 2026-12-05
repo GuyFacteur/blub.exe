@@ -24,7 +24,7 @@ export default function WorkoutTracker({ draft, exercises, onChange, onSave, onC
     const exercise = exercises.find((item) => item.id === selectedId);
     if (!exercise) return;
     const newExercise: WorkoutExercise = {
-      id: crypto.randomUUID(), exerciseId: exercise.id, exerciseName: exercise.name,
+      id: crypto.randomUUID(), exerciseId: exercise.id, exerciseName: exercise.name, muscleGroup: exercise.muscleGroup,
       sets: [{ id: crypto.randomUUID(), reps: 8, weight: 0 }],
     };
     onChange({ ...draft, exercises: [...draft.exercises, newExercise] });

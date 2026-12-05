@@ -20,9 +20,9 @@ html { min-width: 320px; background: #c6f0f7; }
 body {
   color: var(--text);
   background:
-    radial-gradient(ellipse at 82% 7%, rgba(255,255,255,.92), transparent 34rem),
-    radial-gradient(ellipse at 8% 82%, rgba(66,193,215,.24), transparent 34rem),
-    linear-gradient(180deg, #e8fbff 0%, #c8eff6 48%, #a9e3ed 100%);
+    linear-gradient(180deg, rgba(220,249,255,.22), rgba(19,123,180,.2)),
+    url("./images/aquarium-background.png") center center / cover no-repeat,
+    #a9e3ed;
   background-attachment: fixed;
 }
 ::selection { color: #093e56; background: rgba(61, 190, 216, .28); }
@@ -73,6 +73,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .brand-fish { width: 42px; height: 32px; filter: drop-shadow(0 3px 2px rgba(14,101,131,.2)); }
 .brand-word { font: 800 17px/1 var(--mono); letter-spacing: .2px; color: #14516d; }
 .brand-period { color: #1199b7; }
+.nav-item { min-height: 50px; position: relative; }
+.nav-icon { width: 35px; height: 35px; flex: 0 0 35px; object-fit: cover; border-radius: 9px; mix-blend-mode: screen; filter: drop-shadow(0 2px 3px rgba(13,93,123,.12)); }
+.nav-icon-hub { mix-blend-mode: normal; }
 .side-caption, .eyebrow { color: #347b92; }
 .side-caption { padding-left: 11px; font-size: 9px; letter-spacing: 1.15px; }
 .side-nav { gap: 7px; }
@@ -257,8 +260,13 @@ input::placeholder, textarea::placeholder { color: #86a4b0; }
 }
 @media (max-width: 850px) {
   .sidebar { width: 72px; padding: 18px 10px 13px; }
-  .brand { margin-bottom: 32px; }
+  .brand { margin-bottom: 32px; justify-content: center; padding: 0; }
+  .brand-word, .side-caption, .nav-item>span:not(.nav-dot), .sidebar-quote, .profile-copy, .profile-row>.icon-button { display: none; }
   .brand-mark { width: 45px; height: 45px; }
+  .nav-item { width: 52px; height: 52px; padding: 0; justify-content: center; }
+  .nav-icon { width: 43px; height: 43px; flex-basis: 43px; border-radius: 10px; }
+  .nav-dot { position: absolute; right: 3px; top: 6px; }
+  .profile-row { justify-content: center; }
   .main-area { margin-left: 72px; }
   .welcome-row { padding: 16px; }
 }
@@ -268,6 +276,7 @@ input::placeholder, textarea::placeholder { color: #86a4b0; }
   .topbar { height: 58px; padding-inline: 15px; }
   .page-content { padding: 21px 15px 18px; }
   .page-footer { padding-inline: 15px; }
+  .nav-icon { width: 25px; height: 25px; flex-basis: 25px; border-radius: 7px; }
   .welcome-row { align-items: flex-start; flex-direction: column; gap: 13px; padding: 15px; border-radius: 17px; }
   .welcome-row h1 { font-size: 22px; }
   .welcome-hero { gap: 10px; }
@@ -285,4 +294,195 @@ input::placeholder, textarea::placeholder { color: #86a4b0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .aquarium-bubbles span, .app-shell::before, .sidebar-fish, .hero-fish, .empty-trophy .blub-fish, .welcome-row::after { animation: none !important; }
+}
+
+/* AquaHUB */
+.aquahub-hero { min-height: 132px; }
+.hub-overview-grid, .hub-grid { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,.92fr); gap: 15px; margin-bottom: 15px; }
+.hub-level-panel, .daily-summary-panel, .xp-rules-panel, .evolution-preview-panel { padding: 18px 20px; }
+.hub-level-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; }
+.hub-level-top .eyebrow { display: flex; align-items: center; gap: 6px; }
+.hub-level-top h2 { margin: 7px 0 0; font-size: 19px; }
+.hub-level-top h2 span { color: #1685a2; }
+.hub-level-fish { width: 70px; height: 55px; display: grid; place-items: center; }
+.hub-level-fish .blub-fish { filter: drop-shadow(0 4px 4px rgba(13,93,123,.2)); }
+.xp-progress-meta, .xp-progress-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.xp-progress-meta { margin: 7px 0 6px; color: #356c80; font-size: 10px; }
+.xp-progress-meta strong { color: #147c9a; font: 800 14px var(--mono); }
+.xp-progress-track { height: 11px; overflow: hidden; border: 1px solid rgba(255,255,255,.9); border-radius: 9px; background: rgba(99,177,194,.18); box-shadow: inset 0 2px 3px rgba(34,108,129,.1); }
+.xp-progress-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#84dfcf,#32bdd5 65%,#178fb5); box-shadow: inset 0 1px rgba(255,255,255,.8),0 0 12px rgba(40,183,211,.35); transition: width .4s ease; }
+.xp-progress-footer { margin-top: 6px; color: #668899; font-size: 9px; }
+.xp-progress-footer span:last-child { color: #26966f; font-weight: 700; }
+.hub-link { margin-top: 9px; font-size: 10px; }
+.daily-summary-panel .panel-heading { margin-bottom: 14px; }
+.daily-summary-panel .panel-heading h2 { margin-bottom: 0; font-size: 17px; }
+.daily-summary-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+.daily-summary-grid>div { min-width: 0; display: grid; justify-items: start; gap: 6px; padding: 10px; border: 1px solid rgba(255,255,255,.86); border-radius: 12px; background: rgba(255,255,255,.44); }
+.daily-summary-grid svg { color: #138bab; }
+.daily-summary-grid span { color: #638393; font-size: 9px; }
+.daily-summary-grid strong { color: #20546a; font: 700 12px var(--mono); }
+.hub-training-stats { grid-template-columns: repeat(3,minmax(0,1fr)); margin-bottom: 15px; }
+.xp-rules-panel .panel-heading, .evolution-preview-panel .panel-heading { margin-bottom: 14px; }
+.xp-rules-panel .panel-heading h2, .evolution-preview-panel .panel-heading h2 { margin-bottom: 0; font-size: 17px; }
+.xp-rule-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.xp-rule-list>div { min-height: 72px; display: grid; grid-template-columns: 31px 1fr; align-content: center; column-gap: 8px; padding: 9px; border: 1px solid rgba(255,255,255,.82); border-radius: 12px; background: rgba(255,255,255,.42); }
+.xp-rule-icon { grid-row: span 2; width: 29px; height: 29px; display: grid; place-items: center; border-radius: 9px; color: #148baa; background: rgba(58,181,203,.12); }
+.xp-rule-list strong { align-self: end; color: #20546a; font-size: 10px; }
+.xp-rule-list small { color: #698897; font-size: 9px; line-height: 1.45; }
+.xp-rule-note { margin: 10px 0 0; color: #71919e; font-size: 9px; }
+.evolution-preview-current, .evolution-next-card { display: flex; align-items: center; gap: 12px; }
+.evolution-preview-orb, .locked-look { flex: 0 0 auto; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.95); border-radius: 50%; background: radial-gradient(circle at 32% 26%,white,rgba(185,235,243,.66)); box-shadow: inset 0 2px 6px white,0 5px 12px rgba(26,116,140,.13); }
+.evolution-preview-orb { width: 90px; height: 90px; }
+.evolution-next-card { margin-top: 11px; padding: 10px 11px; border: 1px solid rgba(255,255,255,.85); border-radius: 13px; background: rgba(255,255,255,.4); }
+.locked-look { width: 52px; height: 52px; }
+.evolution-preview-current>div:last-child, .evolution-next-card>div:last-child { display: grid; gap: 4px; }
+.evolution-preview-current small, .evolution-next-card small { color: #668897; font: 700 8px var(--mono); letter-spacing: .7px; }
+.evolution-preview-current strong, .evolution-next-card strong { color: #20546a; font-size: 12px; }
+.evolution-preview-current span, .evolution-next-card span { color: #648493; font-size: 9px; }
+.evolution-milestone-list { display: flex; justify-content: space-between; gap: 5px; margin-top: 11px; padding-top: 9px; border-top: 1px solid rgba(75,144,164,.18); }
+.evolution-milestone-list>div { display: grid; justify-items: center; gap: 2px; min-width: 0; opacity: .7; }
+.evolution-milestone-list>div.active { opacity: 1; }
+.evolution-milestone-list span { color: #658494; font: 8px var(--mono); }
+.hub-recent-panel { margin-bottom: 0; }
+.hub-recent-panel .recent-row { cursor: default; }
+.hub-recent-panel .recent-row:hover { background: transparent; }
+
+/* Datarium */
+.datarium-heading { align-items: center; }
+.datarium-heading h1, .evolution-page .page-heading-row h1 { margin-bottom: 7px; }
+.datarium-current-date, .evolution-level-chip { display: flex; align-items: center; gap: 7px; padding: 9px 12px; border: 1px solid rgba(255,255,255,.88); border-radius: 22px; background: rgba(255,255,255,.45); color: #3b7286; font-size: 10px; }
+.datarium-current-date svg { color: #148cab; }
+.datarium-layout { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(220px,.7fr); gap: 15px; margin-bottom: 15px; }
+.datarium-form { padding: 18px; }
+.datarium-form-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 13px; }
+.datarium-form-heading h2 { margin: 5px 0 0; font-size: 18px; }
+.log-date-picker { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 9px; border: 1px solid rgba(255,255,255,.95); border-radius: 10px; background: rgba(255,255,255,.57); color: #1785a2; }
+.log-date-picker input { width: 128px; border: 0; background: transparent; color: #275d72; font: 10px var(--mono); outline: 0; }
+.metric-field { min-height: 64px; display: grid; grid-template-columns: 34px minmax(0,1fr) 100px 36px; align-items: center; gap: 9px; margin-top: 8px; padding: 8px 11px; border: 1px solid rgba(255,255,255,.88); border-radius: 13px; background: rgba(255,255,255,.45); }
+.metric-field-icon { width: 33px; height: 33px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.94); border-radius: 10px; background: rgba(53,176,200,.12); color: #1689a7; }
+.metric-field-copy { display: grid; gap: 4px; min-width: 0; }
+.metric-field-copy strong { color: #23596e; font-size: 11px; }
+.metric-field-copy small { color: #6a8b99; font-size: 9px; }
+.metric-field input { width: 100%; height: 37px; padding: 0 8px; border: 1px solid rgba(112,177,193,.38); border-radius: 9px; background: rgba(255,255,255,.78); box-shadow: inset 0 1px 2px rgba(255,255,255,.9),0 3px 8px rgba(34,119,143,.05); color: #174b63; font: 700 13px var(--mono); text-align: right; }
+.metric-field input::placeholder { color: #9ab2bc; }
+.metric-field input:focus { outline: 0; border-color: #1aa9c6; box-shadow: 0 0 0 3px rgba(26,169,198,.12); }
+.metric-field input:disabled { opacity: .68; }
+.metric-field em { color: #668797; font-size: 9px; font-style: normal; }
+.datarium-form-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; }
+.datarium-form-footer small { color: #6b8b99; font-size: 9px; }
+.datarium-form-footer .button { min-height: 38px; }
+.datarium-side-stats { display: grid; grid-template-rows: repeat(3,minmax(0,1fr)); gap: 9px; }
+.datarium-stat-card { display: grid; align-content: center; gap: 5px; padding: 12px 15px; }
+.datarium-stat-card>span { display: flex; align-items: center; gap: 6px; color: #638393; font: 700 8px var(--mono); letter-spacing: .8px; }
+.datarium-stat-card>span svg { color: #148baa; }
+.datarium-stat-card strong { color: #20546a; font: 800 19px var(--display); }
+.datarium-stat-card small { color: #6a8b99; font-size: 9px; }
+.datarium-charts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin-bottom: 15px; }
+.metric-chart-card { min-width: 0; padding: 14px 13px 10px; }
+.metric-chart-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 5px; margin-bottom: 4px; }
+.metric-chart-heading .eyebrow { font-size: 8px; letter-spacing: .8px; }
+.metric-chart-heading h2 { margin: 4px 0 0; color: #20546a; font: 700 13px var(--display); }
+.metric-chart-unit { padding: 5px 7px; border: 1px solid rgba(255,255,255,.9); border-radius: 9px; background: rgba(255,255,255,.4); color: #5c7e8d; font: 9px var(--mono); }
+.metric-line-chart { display: block; width: 100%; height: 184px; overflow: visible; }
+.metric-grid-line { stroke: rgba(69,142,163,.18); stroke-dasharray: 3 4; }
+.metric-axis-label { fill: #688998; font: 9px 'Segoe UI',sans-serif; }
+.metric-bars { display: grid; grid-template-columns: repeat(14,minmax(0,1fr)); align-items: end; gap: 3px; height: 184px; padding: 14px 2px 16px; }
+.metric-bar-day { height: 100%; min-width: 0; display: grid; grid-template-rows: minmax(0,1fr) 14px; gap: 4px; justify-items: center; }
+.metric-bar-track { width: 100%; height: 100%; display: flex; align-items: end; overflow: hidden; border: 1px solid rgba(255,255,255,.75); border-radius: 5px; background: rgba(93,169,188,.1); }
+.metric-bar-track span { width: 100%; min-height: 0; border-radius: 4px 4px 0 0; box-shadow: inset 0 1px rgba(255,255,255,.75),0 0 8px color-mix(in srgb,var(--metric-accent),transparent 50%); }
+.metric-bar-day small { color: #688998; font: 8px var(--mono); }
+.metric-chart-empty { min-height: 138px; display: grid; place-content: center; gap: 5px; text-align: center; color: #648595; font-size: 10px; }
+.metric-chart-empty small { color: #819eaa; font-size: 9px; }
+.datarium-history { padding: 17px 18px; }
+.datarium-history .panel-heading { margin-bottom: 10px; }
+.datarium-history .panel-heading h2 { margin: 4px 0 0; font-size: 16px; }
+.datarium-history-list { display: grid; }
+.datarium-history-row { display: grid; grid-template-columns: 1.15fr repeat(3,1fr); gap: 10px; padding: 9px 7px; border-top: 1px solid rgba(85,150,169,.15); color: #53798a; font: 10px var(--mono); }
+.datarium-history-row strong { color: #20566c; font-weight: 700; }
+
+/* EvoLution */
+.evolution-level-chip { color: #337289; font-weight: 700; }
+.evolution-level-chip svg { color: #1592b0; }
+.evolution-stats { grid-template-columns: repeat(4,minmax(0,1fr)); margin-bottom: 15px; }
+.evolution-layout { display: grid; grid-template-columns: minmax(0,1.22fr) minmax(260px,.78fr); gap: 15px; margin-bottom: 15px; }
+.muscle-volume-panel, .evolution-mascot-panel, .evolution-codex { padding: 18px; }
+.muscle-volume-panel .panel-heading, .evolution-codex .panel-heading { margin-bottom: 15px; }
+.muscle-volume-panel .panel-heading h2, .evolution-codex .panel-heading h2 { margin: 5px 0 0; font-size: 17px; }
+.muscle-volume-list { display: grid; gap: 12px; }
+.muscle-volume-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.muscle-volume-label strong { color: #285d72; font-size: 10px; }
+.muscle-volume-label span { color: #6b8b99; font: 9px var(--mono); text-align: right; }
+.muscle-volume-track { height: 9px; overflow: hidden; border: 1px solid rgba(255,255,255,.8); border-radius: 9px; background: rgba(81,163,184,.13); }
+.muscle-volume-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#94e5da,#20aac9); box-shadow: inset 0 1px rgba(255,255,255,.8),0 0 8px rgba(32,170,201,.24); }
+.evolution-mascot-panel { display: grid; justify-items: center; align-content: start; text-align: center; }
+.evolution-mascot-panel>.eyebrow { justify-self: stretch; text-align: left; }
+.evolution-mascot-orb { width: 166px; height: 166px; display: grid; place-items: center; margin: 8px 0; border: 1px solid white; border-radius: 50%; background: radial-gradient(circle at 32% 25%,white,rgba(189,238,245,.74) 68%,rgba(61,182,204,.26)); box-shadow: inset 0 2px 8px white,0 8px 18px rgba(24,118,144,.18); }
+.evolution-current-fish { filter: drop-shadow(0 5px 4px rgba(15,100,130,.22)); animation: blub-swim 3.8s ease-in-out infinite; }
+.evolution-mascot-panel h2 { margin: 3px 0 5px; font-size: 16px; }
+.evolution-mascot-panel h2 span { color: #1584a0; }
+.evolution-mascot-panel p { margin: 0 0 5px; color: #648595; font-size: 10px; }
+.evolution-mascot-panel>small { color: #7b98a4; font-size: 9px; }
+.evolution-codex { margin-bottom: 11px; }
+.evolution-codex-grid { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 9px; }
+.evolution-codex-card { position: relative; min-width: 0; display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 132px; padding: 8px 5px; overflow: hidden; border: 1px solid rgba(255,255,255,.82); border-radius: 13px; background: rgba(255,255,255,.4); text-align: center; }
+.evolution-codex-card.current { border-color: #49c1d5; background: linear-gradient(160deg,rgba(255,255,255,.82),rgba(174,235,244,.62)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.8),0 0 12px rgba(36,174,197,.16); }
+.evolution-codex-card.locked { opacity: .58; filter: saturate(.66); }
+.evolution-codex-number { position: absolute; top: 6px; left: 7px; color: #527a8b; font: 700 9px var(--mono); }
+.evolution-codex-fish { position: relative; height: 73px; display: grid; place-items: center; margin-top: 6px; }
+.evolution-lock { position: absolute; right: 0; bottom: 1px; padding: 2px; border: 1px solid white; border-radius: 50%; background: rgba(222,246,250,.94); color: #557f90; }
+.evolution-codex-card>strong { max-width: 100%; overflow-wrap: anywhere; color: #275d72; font-size: 9px; line-height: 1.25; }
+.evolution-codex-card>small { color: #718e9b; font: 8px var(--mono); }
+.evolution-note { margin: 0 0 3px; color: #628392; font-size: 9px; line-height: 1.6; }
+
+@media (max-width: 1120px) {
+  .datarium-charts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .datarium-charts .metric-chart-card:last-child { grid-column: 1 / -1; }
+  .evolution-codex-grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
+}
+@media (max-width: 850px) {
+  .hub-overview-grid, .hub-grid, .evolution-layout { grid-template-columns: minmax(0,1fr); }
+  .datarium-layout { grid-template-columns: minmax(0,1fr); }
+  .datarium-side-stats { grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: auto; }
+  .evolution-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .evolution-codex-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@media (max-width: 650px) {
+  .aquahub-hero { align-items: flex-start; }
+  .aquahub-hero .hero-button { width: 100%; }
+  .hub-overview-grid, .hub-grid { gap: 11px; }
+  .hub-level-panel, .daily-summary-panel, .xp-rules-panel, .evolution-preview-panel, .datarium-form, .muscle-volume-panel, .evolution-mascot-panel, .evolution-codex { padding: 14px; }
+  .hub-training-stats, .datarium-charts { grid-template-columns: minmax(0,1fr); }
+  .datarium-charts .metric-chart-card:last-child { grid-column: auto; }
+  .daily-summary-grid { gap: 5px; }
+  .daily-summary-grid>div { padding: 8px 6px; }
+  .daily-summary-grid span { font-size: 8px; }
+  .daily-summary-grid strong { font-size: 10px; }
+  .xp-rule-list { grid-template-columns: minmax(0,1fr); }
+  .datarium-current-date { display: none; }
+  .datarium-form-heading { align-items: flex-start; flex-direction: column; }
+  .log-date-picker { align-self: stretch; justify-content: flex-start; }
+  .metric-field { grid-template-columns: 32px minmax(0,1fr) 82px 28px; gap: 6px; padding-inline: 8px; }
+  .metric-field-copy strong { font-size: 10px; }
+  .metric-field-copy small { font-size: 8px; }
+  .datarium-form-footer { align-items: stretch; flex-direction: column; }
+  .datarium-side-stats { grid-template-columns: minmax(0,1fr); }
+  .datarium-stat-card { min-height: 85px; }
+  .datarium-history-row { grid-template-columns: 1fr 1fr; row-gap: 6px; font-size: 9px; }
+  .evolution-level-chip { display: none; }
+  .evolution-stats { gap: 8px; }
+  .evolution-stats .progress-stat { padding: 12px; }
+  .evolution-stats .progress-stat>div>span { font-size: 8px; }
+  .evolution-codex-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+  .evolution-codex-card { min-height: 120px; }
+  .evolution-codex-fish .blub-fish { width: 66px; height: 50px; }
+  .metric-line-chart, .metric-bars { height: 165px; }
+  .hub-recent-panel .recent-row { grid-template-columns: 39px minmax(0,1fr) auto; }
+  .hub-recent-panel .recent-volume { display: none; }
+}
+@media (max-width: 380px) {
+  .evolution-codex-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .daily-summary-grid { grid-template-columns: 1fr; }
+  .daily-summary-grid>div { grid-template-columns: 20px 1fr; align-items: center; }
+  .daily-summary-grid strong { grid-column: 2; }
+  .metric-field { grid-template-columns: 30px minmax(0,1fr) 72px 24px; }
 }

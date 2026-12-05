@@ -7,12 +7,13 @@ import Blub from "./components/Blub";
 import Dashboard from "./pages/Dashboard";
 import WorkoutTracker from "./pages/WorkoutTracker";
 import History from "./pages/History";
-import Exercises from "./pages/Exercises";
-import Progress from "./pages/Progress";
-import { loadLocalDraft, loadLocalExercises, loadLocalWorkouts, saveLocalDraft, saveLocalExercises, saveLocalWorkouts } from "./data/local";
-import { deleteCloudExercise, deleteCloudWorkout, loadCloudData, saveCloudExercise, saveCloudWorkout, supabase } from "./data/cloud";
+import Datarium from "./pages/Datarium";
+import Evolution from "./pages/Evolution";
+import { loadLocalDailyLogs, loadLocalDraft, loadLocalExercises, loadLocalWorkouts, saveLocalDailyLogs, saveLocalDraft, saveLocalExercises, saveLocalWorkouts } from "./data/local";
+import { deleteCloudWorkout, loadCloudData, saveCloudWorkout, supabase } from "./data/cloud";
+import { calculateXp } from "./lib/aquarium";
 import { formatDate } from "./lib/format";
-import type { Exercise, Page, Workout } from "./types";
+import type { DailyLog, Exercise, Page, Workout } from "./types";
 
 type CloudStatus = "local" | "loading" | "signedOut" | "ready";
 type ToastState = { message: string; kind: "success" | "error" } | null;
@@ -25,6 +26,7 @@ export default function App() {
   const [page, setPage] = useState<Page>("home");
   const [workouts, setWorkouts] = useState<Workout[]>(loadLocalWorkouts);
   const [exercises, setExercises] = useState<Exercise[]>(loadLocalExercises);
+  const [dailyLogs, setDailyLogs] = useState<DailyLog[]>(loadLocalDailyLogs);
   const [draft, setDraft] = useState<Workout | null>(loadLocalDraft);
   const [cloudStatus, setCloudStatus] = useState<CloudStatus>(supabase ? "loading" : "local");
   const [cloudUser, setCloudUser] = useState<{ id: string; email: string } | null>(null);
@@ -43,12 +45,12 @@ export default function App() {
       const currentVersion = ++syncVersion;
       if (!session) {
         setCloudUser(null); setCloudRole("athlete"); setLocalScope("local");
-        setWorkouts(loadLocalWorkouts("local")); setExercises(loadLocalExercises("local")); setDraft(loadLocalDraft("local"));
+        setWorkouts(loadLocalWorkouts("local")); setExercises(loadLocalExercises("local")); setDailyLogs(loadLocalDailyLogs("local")); setDraft(loadLocalDraft("local"));
         setCloudStatus("signedOut"); return;
       }
       setCloudUser({ id: session.user.id, email: session.user.email ?? "Compte connecté" }); setCloudRole("viewer"); setCloudStatus("loading");
       setLocalScope(session.user.id);
-      setWorkouts(loadLocalWorkouts(session.user.id)); setExercises(loadLocalExercises(session.user.id)); setDraft(loadLocalDraft(session.user.id));
+      setWorkouts(loadLocalWorkouts(session.user.id)); setExercises(loadLocalExercises(session.user.id)); setDailyLogs(loadLocalDailyLogs(session.user.id)); setDraft(loadLocalDraft(session.user.id));
       try {
         const data = await loadCloudData();
         if (!active || currentVersion !== syncVersion) return;
@@ -93,6 +95,7 @@ export default function App() {
 
   useEffect(() => { try { saveLocalWorkouts(workouts, localScope); } catch { setToast({ kind: "error", message: "Espace local saturé : libère du stockage dans ton navigateur." }); } }, [workouts, localScope]);
   useEffect(() => { try { saveLocalExercises(exercises, localScope); } catch { setToast({ kind: "error", message: "Impossible d’enregistrer la bibliothèque sur cet appareil." }); } }, [exercises, localScope]);
+  useEffect(() => { try { saveLocalDailyLogs(dailyLogs, localScope); } catch { setToast({ kind: "error", message: "Les relevés du Datarium n’ont pas pu être sauvegardés." }); } }, [dailyLogs, localScope]);
   useEffect(() => { try { saveLocalDraft(draft, localScope); } catch { setToast({ kind: "error", message: "Le brouillon n’a pas pu être sauvegardé." }); } }, [draft, localScope]);
   useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(null), 4200); return () => window.clearTimeout(timer); }, [toast]);
   const readOnly = Boolean(supabase && cloudStatus === "ready" && cloudRole === "viewer");
@@ -106,15 +109,9 @@ export default function App() {
     setDraft(null); setPage("history"); setToast({ kind: "success", message: existing ? "Séance mise à jour." : "Séance enregistrée." });
     if (supabase && cloudUser) void saveCloudWorkout(completed).catch((error: unknown) => setToast({ kind: "error", message: `Enregistrée sur cet appareil, mais pas synchronisée : ${error instanceof Error ? error.message : "erreur Supabase"}` }));
   };
-  const saveExercise = (value: Exercise) => {
-    setExercises((current) => current.some((item) => item.id === value.id) ? current.map((item) => item.id === value.id ? value : item) : [...current, value]);
-    setToast({ kind: "success", message: "Bibliothèque mise à jour." });
-    if (supabase && cloudUser) void saveCloudExercise(value).catch((error: unknown) => setToast({ kind: "error", message: `Exercice enregistré ici, mais pas synchronisé : ${error instanceof Error ? error.message : "erreur Supabase"}` }));
-  };
-  const removeExercise = (value: Exercise) => {
-    if (!window.confirm(`Supprimer « ${value.name} » de ta bibliothèque ?`)) return;
-    setExercises((current) => current.filter((item) => item.id !== value.id));
-    if (supabase && cloudUser) void deleteCloudExercise(value.id).catch((error: unknown) => setToast({ kind: "error", message: `Suppression non synchronisée : ${error instanceof Error ? error.message : "erreur Supabase"}` }));
+  const saveDailyLog = (value: DailyLog) => {
+    setDailyLogs((current) => [...current.filter((item) => item.date !== value.date), value].sort((a, b) => a.date.localeCompare(b.date)));
+    setToast({ kind: "success", message: "Relevé Datarium enregistré sur cet appareil." });
   };
   const removeWorkout = (value: Workout) => {
     if (!window.confirm(`Supprimer définitivement la séance « ${value.title} » ?`)) return;
@@ -138,6 +135,7 @@ export default function App() {
     try { const { error } = await supabase.auth.signOut(); if (error) throw error; setPage("home"); }
     catch (error) { setToast({ kind: "error", message: `Déconnexion impossible : ${error instanceof Error ? error.message : "erreur Supabase"}` }); }
   };
+  const xp = calculateXp(workouts, dailyLogs);
 
   if (supabase && (cloudStatus === "loading" || cloudStatus === "signedOut")) {
     return <div className="auth-screen"><div className="auth-brand"><span className="brand-mark"><Blub size={35} className="brand-fish" /></span><span className="brand-word">BLUB<span className="brand-period">.EXE</span></span></div><section className="auth-card">
@@ -147,13 +145,13 @@ export default function App() {
   }
 
   const cloudLabel = !supabase ? "Sur cet appareil" : readOnly ? "Lecture seule" : cloudStatus === "ready" ? "Synchronisé" : "Connexion locale";
-  return <AppShell page={page} onNavigate={setPage} onStart={readOnly ? undefined : startWorkout} startLabel={draft ? "Reprendre la séance" : "Nouvelle séance"} readOnly={readOnly} cloudLabel={cloudLabel} onLogout={supabase && cloudUser ? logout : undefined}>
-    {page === "home" && <Dashboard workouts={workouts} exercises={exercises} onStart={readOnly ? undefined : startWorkout} onNavigate={setPage} hasDraft={!readOnly && Boolean(draft)}/>}
+  return <AppShell page={page} onNavigate={setPage} onStart={readOnly ? undefined : startWorkout} startLabel={draft ? "Reprendre la séance" : "Nouvelle séance"} readOnly={readOnly} cloudLabel={cloudLabel} onLogout={supabase && cloudUser ? logout : undefined} level={xp.level}>
+    {page === "home" && <Dashboard workouts={workouts} onStart={readOnly ? undefined : startWorkout} onNavigate={setPage} hasDraft={!readOnly && Boolean(draft)} dailyLogs={dailyLogs} xp={xp}/>}
     {page === "workout" && !readOnly && draft && <WorkoutTracker draft={draft} exercises={exercises} onChange={setDraft} onSave={finishWorkout} onCancel={() => setPage("home")}/>}
     {page === "workout" && !readOnly && !draft && <div className="empty-state"><div className="empty-plus"><Dumbbell size={19}/></div><strong>Prêt à t’entraîner ?</strong><span>Crée une séance et note tes performances en direct.</span><button className="button button-primary" onClick={startWorkout}><Dumbbell size={15}/> Démarrer une séance</button></div>}
     {page === "history" && <History workouts={workouts} onEdit={readOnly ? undefined : editWorkout} onDelete={readOnly ? undefined : removeWorkout}/>}
-    {page === "exercises" && <Exercises exercises={exercises} onSave={readOnly ? undefined : saveExercise} onDelete={readOnly ? undefined : removeExercise}/>}
-    {page === "progress" && <Progress workouts={workouts} exercises={exercises}/>}
+    {page === "datarium" && <Datarium logs={dailyLogs} onSave={saveDailyLog} readOnly={readOnly}/>}
+    {page === "progress" && <Evolution workouts={workouts} exercises={exercises} level={xp.level} totalXp={xp.totalXp}/>}
     {toast && <Toast message={toast.message} kind={toast.kind} onClose={() => setToast(null)}/>}
   </AppShell>;
 }
