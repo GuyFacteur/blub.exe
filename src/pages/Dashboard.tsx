@@ -121,7 +121,7 @@ export default function Dashboard({ workouts, onStart, onNavigate, hasDraft, dai
       </article>
 
       <article className="panel evolution-preview-panel"><div className="panel-heading"><div><div className="eyebrow">BLUBODEX · COLLECTION DE BLUB</div><h2>Les apparences découvertes</h2></div><button className="text-button" onClick={() => onNavigate("progress")}>Explorer <ArrowRight size={14}/></button></div>
-        <div className="evolution-preview-current"><div className="evolution-preview-orb"><Blub size={100} level={xp.level}/></div><div><small>APPARENCE ACTUELLE</small><strong>{xp.name}</strong><span>Niveau {xp.level} / 30</span></div></div>
+        <div className="evolution-preview-current"><div className="evolution-preview-orb"><EvolutionSprite level={xp.level} decorative/></div><div><small>APPARENCE ACTUELLE</small><strong>{xp.name}</strong><span>Niveau {xp.level} / 30</span></div></div>
         <div className="evolution-next-card"><div className="locked-look" aria-hidden="true"><LockKeyhole size={20}/></div><div><small>PROCHAINE APPARENCE</small><strong>{xp.level < 30 ? "?" : "Collection complète"}</strong><span>{xp.level < 30 ? `${Math.max(0, nextLevelXp - xp.totalXp).toLocaleString("fr-FR")} XP restants` : "Blub est au sommet."}</span></div></div>
         <div className="evolution-milestone-list" aria-label="Prochains paliers">{nextMilestones.map((stage) => <div key={stage} className={stage === nextEvolution ? "active" : ""}><LockKeyhole size={15}/><span>Niv. {stage}</span><small>{levelThreshold(stage).toLocaleString("fr-FR")} XP</small></div>)}</div>
       </article>
