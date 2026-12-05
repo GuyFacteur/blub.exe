@@ -8,7 +8,7 @@ export const evolutions = [
 
 export const levelThreshold = (level: number) => {
   let total = 0;
-  for (let current = 1; current < level; current += 1) total += 100 + (current - 1) * 20;
+  for (let current = 1; current < level; current += 1) total += 150 + (current - 1) * 30;
   return total;
 };
 
@@ -39,7 +39,7 @@ export const formatLogDate = (date: string, options: Intl.DateTimeFormatOptions 
   new Intl.DateTimeFormat("fr-FR", options).format(new Date(`${date}T12:00:00`));
 
 export const effectiveSets = (workout: Workout) => workout.exercises.reduce((total, exercise) =>
-  total + exercise.sets.filter((set) => set.reps >= 1 && (set.rpe === undefined || set.rpe >= 6)).length, 0);
+  total + exercise.sets.filter((set) => set.completed !== false && set.reps >= 1 && (set.rpe === undefined || set.rpe >= 6)).length, 0);
 
 type Performance = { weight: number; reps: number };
 const exerciseKey = (exercise: WorkoutExercise) => exercise.exerciseId || exercise.exerciseName.trim().toLocaleLowerCase("fr");
@@ -53,13 +53,13 @@ export function calculateXp(workouts: Workout[], logs: DailyLog[]) {
   completed.forEach((workout) => {
     const date = getLocalDateKey(new Date(workout.endedAt!));
     const sets = effectiveSets(workout);
-    add(date, 25 + Math.min(10, sets) * 3);
+    add(date, 8 + Math.min(20, sets));
 
     const bestInWorkout = new Map<string, Performance>();
     workout.exercises.forEach((exercise) => {
       const key = exerciseKey(exercise);
       const candidate = exercise.sets.reduce<Performance | null>((best, set) => {
-        if (set.reps < 1 || (set.rpe !== undefined && set.rpe < 6)) return best;
+        if (set.completed === false || set.reps < 1 || (set.rpe !== undefined && set.rpe < 6)) return best;
         if (!best || set.weight > best.weight || (set.weight === best.weight && set.reps > best.reps)) return { weight: set.weight, reps: set.reps };
         return best;
       }, null);
@@ -69,21 +69,21 @@ export function calculateXp(workouts: Workout[], logs: DailyLog[]) {
     });
     bestInWorkout.forEach((candidate, key) => {
       const previous = bestByExercise.get(key);
-      if (!previous || candidate.weight > previous.weight || (candidate.weight === previous.weight && candidate.reps > previous.reps)) {
-        add(date, 20);
+      if (previous && (candidate.weight > previous.weight || (candidate.weight === previous.weight && candidate.reps > previous.reps))) {
+        add(date, 4);
         bestByExercise.set(key, candidate);
-      }
+      } else if (!previous) bestByExercise.set(key, candidate);
     });
   });
 
   logs.forEach((log) => {
     const recorded = [log.bodyWeight, log.calories, log.steps].filter((value) => value !== undefined).length;
     if (!recorded) return;
-    add(log.date, recorded * 5);
+    add(log.date, recorded * 2);
     if (log.steps !== undefined) {
-      if (log.steps >= 5000) add(log.date, 10);
-      if (log.steps >= 8000) add(log.date, 5);
-      if (log.steps >= 10000) add(log.date, 5);
+      if (log.steps >= 5000) add(log.date, 3);
+      if (log.steps >= 8000) add(log.date, 2);
+      if (log.steps >= 10000) add(log.date, 2);
     }
   });
 

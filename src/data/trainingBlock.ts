@@ -85,7 +85,7 @@ export function createWorkoutFromPlan(session: PlannedSession): Workout {
       exerciseName: exercise.name,
       muscleGroup: exercise.muscleGroup,
       note: `Cible : ${repRangeLabel(exercise)} répétitions.`,
-      sets: Array.from({ length: exercise.sets }, () => ({ id: crypto.randomUUID(), reps: exercise.repsMin, weight: 0 })),
+      sets: Array.from({ length: exercise.sets }, () => ({ id: crypto.randomUUID(), reps: 0, weight: 0, completed: false })),
     })),
   };
 }

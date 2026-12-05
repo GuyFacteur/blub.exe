@@ -10,6 +10,7 @@ export type TrainingSet = {
   id: string;
   reps: number;
   weight: number;
+  completed?: boolean;
   rpe?: number;
   notes?: string;
 };

@@ -19,11 +19,6 @@ export default function Dashboard({ workouts, onStart, onNavigate, hasDraft, dai
   const recent = [...workouts].filter((workout) => Boolean(workout.endedAt)).sort((a, b) => b.startedAt.localeCompare(a.startedAt)).slice(0, 3);
 
   return <div className="dashboard page-enter aquahub-page">
-    <section className="welcome-row aquahub-hero">
-      <div className="aquahub-welcome"><div className="eyebrow"><span className="eyebrow-line" /> TON AQUARIUM · TON PARCOURS</div><div className="welcome-hero"><div className="mascot-orb"><Blub size={92} level={xp.level} className="hero-fish"/></div><div><h1>AquaHUB <span>— ton espace vivant.</span></h1><p className="page-intro">Chaque entraînement et chaque repère font grandir Blub avec toi.</p></div></div></div>
-      {onStart && <button className="button button-primary hero-button" onClick={onStart}><span>{hasDraft ? "Reprendre ma séance" : "Lancer une séance"}</span><ArrowRight size={16}/></button>}
-    </section>
-
     <section className="hub-overview-grid">
       <article className="panel hub-level-panel">
         <div className="hub-level-top"><div><div className="eyebrow"><Sparkles size={13}/> BLUB ÉVOLUE</div><h2>Niveau {xp.level} <span>· {xp.name}</span></h2></div><div className="hub-level-fish"><Blub size={72} level={xp.level}/></div></div>
@@ -52,10 +47,10 @@ export default function Dashboard({ workouts, onStart, onNavigate, hasDraft, dai
     <section className="hub-grid">
       <article className="panel xp-rules-panel"><div className="panel-heading"><div><div className="eyebrow">XP · COMMENT ÇA MARCHE</div><h2>Les efforts qui font grandir Blub</h2></div><Trophy size={19} className="heading-icon"/></div>
         <div className="xp-rule-list">
-          <div><span className="xp-rule-icon"><Activity size={16}/></span><strong>Séance terminée</strong><small>+25 XP et +3 XP par série effective, jusqu’à 10 séries.</small></div>
-          <div><span className="xp-rule-icon"><Trophy size={16}/></span><strong>Nouveau record personnel</strong><small>+20 XP par exercice amélioré : charge ou reps à charge égale.</small></div>
-          <div><span className="xp-rule-icon"><Scale size={16}/></span><strong>Journal Datarium</strong><small>+5 XP par donnée renseignée : PDC, calories et pas.</small></div>
-          <div><span className="xp-rule-icon"><Footprints size={16}/></span><strong>Pas quotidiens</strong><small>+10 XP à 5 000 pas, puis +5 à 8 000 et 10 000.</small></div>
+          <div><span className="xp-rule-icon"><Activity size={16}/></span><strong>Séance terminée</strong><small>+8 XP, puis +1 par série effective (20 maximum).</small></div>
+          <div><span className="xp-rule-icon"><Trophy size={16}/></span><strong>Nouveau record personnel</strong><small>+4 XP par exercice amélioré, après une première référence.</small></div>
+          <div><span className="xp-rule-icon"><Scale size={16}/></span><strong>Journal Datarium</strong><small>+2 XP par donnée renseignée : PDC, calories et pas.</small></div>
+          <div><span className="xp-rule-icon"><Footprints size={16}/></span><strong>Pas quotidiens</strong><small>+3 XP à 5 000 pas, puis +2 à 8 000 et 10 000.</small></div>
         </div>
         <p className="xp-rule-note">Une saisie modifiée le même jour ne rapporte pas une seconde fois les points de la donnée.</p>
       </article>
@@ -67,6 +62,6 @@ export default function Dashboard({ workouts, onStart, onNavigate, hasDraft, dai
       </article>
     </section>
 
-    <section className="panel recent-panel hub-recent-panel"><div className="panel-heading"><div><div className="eyebrow">GARDER LE CAP</div><h2>Séances récentes</h2></div><button className="text-button" onClick={() => onNavigate("history")}>Tout l’historique <ArrowRight size={15}/></button></div>{recent.length ? <div className="recent-list">{recent.map((workout) => <div className="recent-row" key={workout.id}><span className="recent-date"><strong>{new Intl.DateTimeFormat("fr-FR", { day: "2-digit" }).format(new Date(workout.startedAt))}</strong><small>{new Intl.DateTimeFormat("fr-FR", { month: "short" }).format(new Date(workout.startedAt)).replace(".", "")}</small></span><span className="recent-title"><strong>{workout.title}</strong><small>{workout.exercises.length} exercice{workout.exercises.length !== 1 ? "s" : ""} · {effectiveSets(workout)} séries effectives</small></span><span className="recent-volume">{formatWeight(workoutVolume(workout))}</span></div>)}</div> : <div className="empty-recent"><span className="empty-plus"><Blub size={36} level={xp.level}/></span><div><strong>Ton premier entraînement t’attend</strong><small>Le Lab’O garde tes séries et tes records.</small></div>{onStart && <button className="button button-subtle" onClick={onStart}>{hasDraft ? "Reprendre" : "Commencer"} <ArrowRight size={14}/></button>}</div>}</section>
+    <section className="panel recent-panel hub-recent-panel"><div className="panel-heading"><div><div className="eyebrow">GARDER LE CAP</div><h2>Séances récentes</h2></div><button className="text-button" onClick={() => onNavigate("history")}>Tout l’historique <ArrowRight size={15}/></button></div>{recent.length ? <div className="recent-list">{recent.map((workout) => <div className="recent-row" key={workout.id}><span className="recent-date"><strong>{new Intl.DateTimeFormat("fr-FR", { day: "2-digit" }).format(new Date(workout.startedAt))}</strong><small>{new Intl.DateTimeFormat("fr-FR", { month: "short" }).format(new Date(workout.startedAt)).replace(".", "")}</small></span><span className="recent-title"><strong>{workout.title}</strong><small>{workout.exercises.length} exercice{workout.exercises.length !== 1 ? "s" : ""} · {effectiveSets(workout)} séries effectives</small></span><span className="recent-volume">{formatWeight(workoutVolume(workout))}</span></div>)}</div> : <div className="empty-recent"><span className="empty-plus"><Blub size={36} level={xp.level}/></span><div><strong>Ton premier entraînement t’attend</strong><small>Le Lab’O garde tes séries et tes records.</small></div>{onStart && <button className="button button-subtle" onClick={() => onNavigate("lab")}>{hasDraft ? "Reprendre" : "Commencer"} <ArrowRight size={14}/></button>}</div>}</section>
   </div>;
 }

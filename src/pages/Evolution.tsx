@@ -37,7 +37,7 @@ export default function Evolution({ workouts, exercises, level, totalXp }: Props
 
     <section className="progress-stats evolution-stats">
       <article className="progress-stat"><div><span>SÉANCES DU BLOC</span><CalendarDays size={17}/></div><strong>{block.length}</strong><small>sur les 4 dernières semaines</small></article>
-      <article className="progress-stat"><div><span>SÉRIES EFFECTIVES</span><Dumbbell size={17}/></div><strong>{blockSetCount}</strong><small>{weeklyEffectiveSets} cette semaine · RPE ≥ 6 si renseigné</small></article>
+      <article className="progress-stat"><div><span>SÉRIES EFFECTIVES</span><Dumbbell size={17}/></div><strong>{blockSetCount}</strong><small>{weeklyEffectiveSets} cette semaine · RIR ≤ 4 si renseigné</small></article>
       <article className="progress-stat"><div><span>VOLUME CUMULÉ</span><Layers3 size={17}/></div><strong>{formatWeight(weeklyVolume)}</strong><small>cette semaine · {weekLabel}</small></article>
       <article className="progress-stat"><div><span>GROUPES MUSCULAIRES</span><Activity size={17}/></div><strong>{muscles.length}</strong><small>dans les séances du bloc</small></article>
     </section>
@@ -50,6 +50,6 @@ export default function Evolution({ workouts, exercises, level, totalXp }: Props
       <article className="panel evolution-mascot-panel"><div className="eyebrow">BLUB GRANDIT AVEC TOI</div><div className="evolution-mascot-orb"><Blub size={178} level={level} className="evolution-current-fish"/></div><h2>Niveau {level} <span>· {evolutions[level - 1]}</span></h2><p>{totalXp.toLocaleString("fr-FR")} XP gagnés au fil de tes données et de tes entraînements.</p><small>Le détail des 30 apparences se trouve dans AquaHUB.</small></article>
     </section>
     <section className="panel evolution-codex"><div className="panel-heading"><div><div className="eyebrow">COLLECTION DE BLUB</div><h2>Les 30 niveaux d’évolution</h2></div><span className="chart-total"><strong>{level}</strong><small> / 30</small></span></div><div className="evolution-codex-grid">{evolutions.map((name, index) => { const stage = index + 1; const unlocked = stage <= level; return <article className={`evolution-codex-card ${unlocked ? "unlocked" : "locked"} ${stage === level ? "current" : ""}`} key={name}><span className="evolution-codex-number">{String(stage).padStart(2, "0")}</span><div className="evolution-codex-fish"><Blub size={76} level={stage}/>{!unlocked && <LockKeyhole size={13} className="evolution-lock"/>}</div><strong>{name}</strong><small>{unlocked ? stage === level ? "Blub aujourd’hui" : "Évolution acquise" : `${levelThreshold(stage).toLocaleString("fr-FR")} XP`}</small></article>; })}</div></section>
-    <p className="evolution-note">Une série est comptée comme effective si elle a au moins une répétition ; lorsqu’un RPE est saisi, elle compte à partir de 6. Les exercices proviennent de tes séances et de leur groupe musculaire associé.</p>
+    <p className="evolution-note">Une série est comptée comme effective si elle a au moins une répétition, a été validée et reste à 4 répétitions en réserve ou moins lorsqu’un RIR est saisi.</p>
   </div>;
 }

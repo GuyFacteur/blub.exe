@@ -118,7 +118,15 @@ export default function App() {
   };
   const finishWorkout = (value: Workout) => {
     const existing = workouts.find((item) => item.id === value.id);
-    const completed = { ...value, title: value.title.trim() || "Séance sans titre", endedAt: existing?.endedAt ?? new Date().toISOString() };
+    const completed = {
+      ...value,
+      title: value.title.trim() || "Séance sans titre",
+      endedAt: existing?.endedAt ?? new Date().toISOString(),
+      exercises: value.exercises.map((exercise) => ({
+        ...exercise,
+        sets: exercise.sets.filter((set) => set.completed !== false).map(({ completed: _completed, ...set }) => set),
+      })).filter((exercise) => exercise.sets.length > 0),
+    };
     setWorkouts((current) => current.some((item) => item.id === completed.id) ? current.map((item) => item.id === completed.id ? completed : item) : [completed, ...current]);
     setDraft(null); setPage("history"); setToast({ kind: "success", message: existing ? "Séance mise à jour." : "Séance enregistrée." });
     if (supabase && cloudUser) void saveCloudWorkout(completed).catch((error: unknown) => setToast({ kind: "error", message: `Enregistrée sur cet appareil, mais pas synchronisée : ${error instanceof Error ? error.message : "erreur Supabase"}` }));
@@ -162,7 +170,7 @@ export default function App() {
   return <AppShell page={page} onNavigate={setPage} onStart={readOnly ? undefined : startWorkout} startLabel={hasDraftProgress(draft) ? "Reprendre la séance" : "Nouvelle séance"} readOnly={readOnly} cloudLabel={cloudLabel} onLogout={supabase && cloudUser ? logout : undefined}>
     {page === "home" && <Dashboard workouts={workouts} onStart={readOnly ? undefined : startWorkout} onNavigate={setPage} hasDraft={!readOnly && hasDraftProgress(draft)} dailyLogs={dailyLogs} xp={xp}/>}
     {page === "lab" && <LabO hasDraft={!readOnly && hasDraftProgress(draft)} draftTitle={draft?.title} onStart={startPlannedWorkout} onResume={() => setPage("workout")}/>}
-    {page === "workout" && !readOnly && draft && <WorkoutTracker draft={draft} exercises={exercises} onChange={setDraft} onSave={finishWorkout} onCancel={() => setPage("lab")}/>}
+    {page === "workout" && !readOnly && draft && <WorkoutTracker draft={draft} exercises={exercises} workouts={workouts} onChange={setDraft} onSave={finishWorkout} onCancel={() => setPage("lab")}/>}
     {page === "workout" && !readOnly && !draft && <div className="empty-state"><div className="empty-plus"><Dumbbell size={19}/></div><strong>Prêt à t’entraîner ?</strong><span>Crée une séance et note tes performances en direct.</span><button className="button button-primary" onClick={startWorkout}><Dumbbell size={15}/> Démarrer une séance</button></div>}
     {page === "history" && <History workouts={workouts} onEdit={readOnly ? undefined : editWorkout} onDelete={readOnly ? undefined : removeWorkout}/>}
     {page === "datarium" && <Datarium logs={dailyLogs} onSave={saveDailyLog} readOnly={readOnly}/>}
