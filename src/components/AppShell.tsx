@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { Activity, BarChart3, BookOpen, CircleHelp, Clock3, Dumbbell, House, LogOut, Plus } from "lucide-react";
+import { BarChart3, BookOpen, CircleHelp, Clock3, Dumbbell, House, LogOut, Plus } from "lucide-react";
 import type { Page } from "../types";
+import Blub from "./Blub";
 
 const navigation: { id: Page; label: string; icon: typeof House }[] = [
   { id: "home", label: "Accueil", icon: House },
@@ -26,12 +27,13 @@ export default function AppShell({ page, onNavigate, onStart, startLabel, childr
   const active = visibleNavigation.find((item) => item.id === page);
   return (
     <div className="app-shell">
+      <div className="aquarium-bubbles" aria-hidden="true"><span /><span /><span /><span /><span /><span /></div>
       <aside className="sidebar">
-        <button className="brand" onClick={() => onNavigate("home")} aria-label="Repère, accueil">
-          <span className="brand-mark"><Activity size={21} strokeWidth={2.7} /></span>
-          <span>repère<span className="brand-period">.</span></span>
+        <button className="brand" onClick={() => onNavigate("home")} aria-label="Blub.exe, accueil">
+          <span className="brand-mark"><Blub size={35} className="brand-fish" /></span>
+          <span className="brand-word">BLUB<span className="brand-period">.EXE</span></span>
         </button>
-        <div className="side-caption">MENU</div>
+        <div className="side-caption">AQUARIUM SPORTIF</div>
         <nav className="side-nav" aria-label="Navigation principale">
           {visibleNavigation.map(({ id, label, icon: Icon }) => (
             <button key={id} className={`nav-item ${page === id ? "active" : ""}`} onClick={() => onNavigate(id)}>
@@ -40,16 +42,16 @@ export default function AppShell({ page, onNavigate, onStart, startLabel, childr
           ))}
         </nav>
         <div className="sidebar-spacer" />
-        <div className="sidebar-quote"><span>LA RÉGULARITÉ</span><br />fait la différence.</div>
+        <div className="sidebar-quote"><Blub size={44} className="sidebar-fish" /><span>LE PETIT COACH</span><br />On nage vers tes objectifs.</div>
         <div className="profile-row">
-          <div className="avatar">S</div>
-          <div className="profile-copy"><strong>Mon espace</strong><small>{cloudLabel}</small></div>
+          <div className="avatar"><Blub size={31} /></div>
+          <div className="profile-copy"><strong>Mon aquarium</strong><small>{cloudLabel}</small></div>
           {onLogout && <button className="icon-button" title="Se déconnecter" onClick={onLogout}><LogOut size={16} /></button>}
         </div>
       </aside>
       <main className="main-area">
         <header className="topbar">
-          <div className="breadcrumb"><span>REPÈRE</span><span className="crumb-slash">/</span><strong>{active?.label}</strong></div>
+          <div className="breadcrumb"><span>BLUB.EXE</span><span className="crumb-slash">/</span><strong>{active?.label}</strong></div>
           <div className="topbar-actions">
             <span className="sync-status"><span className={`status-dot ${cloudLabel === "Synchronisé" ? "is-cloud" : ""}`} />{cloudLabel}</span>
             {onLogout && <button className="icon-button mobile-logout" title="Se déconnecter" onClick={onLogout}><LogOut size={15}/></button>}
@@ -57,7 +59,7 @@ export default function AppShell({ page, onNavigate, onStart, startLabel, childr
           </div>
         </header>
         <div className="page-content">{children}</div>
-        <footer className="page-footer"><span>REPÈRE · SUIVI SPORTIF</span><span><CircleHelp size={13} /> Tes données, ton rythme.</span></footer>
+        <footer className="page-footer"><span>BLUB.EXE · AQUARIUM SPORTIF</span><span><CircleHelp size={13} /> Tes données, ton rythme.</span></footer>
       </main>
       <nav className="mobile-nav" aria-label="Navigation mobile">
         {visibleNavigation.map(({ id, label, icon: Icon }) => (

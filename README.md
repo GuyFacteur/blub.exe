@@ -1,6 +1,6 @@
-# Repère — suivi sportif
+# BLUB.EXE — aquarium sportif
 
-Première version d’une application de suivi de musculation, pensée pour le téléphone et utilisable sur ordinateur.
+Blub.exe est une application personnelle de suivi sportif qui mélange les panneaux vitrés et reflets lumineux de l’ère Windows Aero avec un aquarium numérique optimiste. Blub, le petit poisson mascotte, accompagne tes séances et tes progrès.
 
 ## Fonctionnalités
 
@@ -12,6 +12,10 @@ Première version d’une application de suivi de musculation, pensée pour le t
 - Mode local sans compte, via le stockage du navigateur.
 - Connexion Supabase par lien e-mail, stockage synchronisé, politiques RLS et publication GitHub Pages.
 - Manifeste et cache de démarrage pour une future utilisation installable.
+
+## Direction visuelle
+
+L’interface utilise une palette océan, cyan et turquoise, des panneaux translucides inspirés d’Aero, des bulles animées légères et une mascotte vectorielle intégrée. Les animations respectent la préférence de réduction des mouvements du système.
 
 ## Lancer en local
 

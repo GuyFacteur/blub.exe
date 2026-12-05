@@ -1,5 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="118" fill="#b5f36d"/>
-  <path d="M116 352V160h66l148 112V160h66v192h-62L182 236v116z" fill="#101210"/>
-  <circle cx="390" cy="390" r="28" fill="#101210"/>
+  <defs>
+    <linearGradient id="water" x1="76" y1="48" x2="434" y2="472" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f3ffff" />
+      <stop offset=".48" stop-color="#a9eaf2" />
+      <stop offset="1" stop-color="#5abed7" />
+    </linearGradient>
+    <linearGradient id="fish" x1="119" y1="144" x2="406" y2="365" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d9ffff" />
+      <stop offset=".42" stop-color="#42cfe1" />
+      <stop offset="1" stop-color="#087da8" />
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="130" fill="url(#water)" />
+  <rect x="28" y="28" width="456" height="456" rx="118" stroke="#fff" stroke-opacity=".86" stroke-width="12" />
+  <circle cx="115" cy="112" r="18" fill="#fff" fill-opacity=".8" />
+  <circle cx="159" cy="77" r="9" fill="#fff" fill-opacity=".7" />
+  <path d="M130 257c0-71 65-124 145-124 68 0 124 35 159 99l41-42v134l-42-40c-33 62-89 95-158 95-80 0-145-53-145-122Z" fill="url(#fish)" stroke="#fff" stroke-opacity=".9" stroke-width="13" />
+  <path d="M141 259c-39-35-70-45-96-34 15 24 15 57 0 83 32 7 62-4 101-39l-5-10Z" fill="#1597bd" />
+  <path d="M198 178c28 8 54 32 62 64-29 25-41 59-33 98-52-10-83-39-84-79-1-37 20-70 55-83Z" fill="#d5fbff" fill-opacity=".68" stroke="#efffff" stroke-opacity=".8" stroke-width="8" />
+  <circle cx="367" cy="230" r="28" fill="#fff" />
+  <circle cx="374" cy="234" r="16" fill="#134f71" />
+  <circle cx="379" cy="228" r="6" fill="#fff" />
+  <path d="M415 277c-11 12-27 16-43 11" fill="none" stroke="#075d7b" stroke-linecap="round" stroke-width="10" />
+  <path d="M221 334c18 15 40 22 65 21" fill="none" stroke="#e9ffff" stroke-linecap="round" stroke-opacity=".72" stroke-width="8" />
 </svg>

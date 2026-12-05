@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { Activity, ArrowRight, Cloud, Dumbbell, Mail, ShieldCheck } from "lucide-react";
+import { ArrowRight, Cloud, Dumbbell, Mail, ShieldCheck } from "lucide-react";
 import AppShell from "./components/AppShell";
 import Toast from "./components/Toast";
+import Blub from "./components/Blub";
 import Dashboard from "./pages/Dashboard";
 import WorkoutTracker from "./pages/WorkoutTracker";
 import History from "./pages/History";
@@ -139,9 +140,9 @@ export default function App() {
   };
 
   if (supabase && (cloudStatus === "loading" || cloudStatus === "signedOut")) {
-    return <div className="auth-screen"><div className="auth-brand"><span className="brand-mark"><Activity size={21}/></span><span>repère<span className="brand-period">.</span></span></div><section className="auth-card">
+    return <div className="auth-screen"><div className="auth-brand"><span className="brand-mark"><Blub size={35} className="brand-fish" /></span><span className="brand-word">BLUB<span className="brand-period">.EXE</span></span></div><section className="auth-card">
       <div className="auth-icon">{cloudStatus === "loading" ? <Cloud size={21}/> : <ShieldCheck size={21}/>}</div>
-      {cloudStatus === "loading" ? <><div className="eyebrow">ESPACE PRIVÉ</div><h1>Connexion à ton espace…</h1><p>Vérification de la session et chargement des données.</p><div className="auth-loader"/></> : <><div className="eyebrow">ACCÈS PRIVÉ</div><h1>Retrouve tes repères.</h1><p>Entre l’adresse liée à ton espace pour recevoir un lien de connexion sécurisé.</p><form className="auth-form" onSubmit={sendMagicLink}><label htmlFor="auth-email">Adresse e-mail</label><div className="auth-email"><Mail size={17}/><input id="auth-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="toi@exemple.fr"/></div><button className="button button-primary" disabled={authBusy}>{authBusy ? "Envoi en cours…" : "Recevoir mon lien"}<ArrowRight size={16}/></button></form>{authMessage && <div className={`auth-message ${authMessage.includes("envoyé") ? "" : "auth-error"}`} role="status">{authMessage}</div>}<div className="auth-security"><ShieldCheck size={15}/><span>Seules les personnes authentifiées peuvent consulter les données.</span></div></>}
+      {cloudStatus === "loading" ? <><div className="eyebrow">ESPACE PRIVÉ</div><h1>Connexion à ton aquarium…</h1><p>Vérification de la session et chargement des données.</p><div className="auth-loader"/></> : <><div className="eyebrow">ACCÈS PRIVÉ</div><h1>Retrouve ton aquarium.</h1><p>Entre l’adresse liée à ton espace pour recevoir un lien de connexion sécurisé.</p><form className="auth-form" onSubmit={sendMagicLink}><label htmlFor="auth-email">Adresse e-mail</label><div className="auth-email"><Mail size={17}/><input id="auth-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="toi@exemple.fr"/></div><button className="button button-primary" disabled={authBusy}>{authBusy ? "Envoi en cours…" : "Recevoir mon lien"}<ArrowRight size={16}/></button></form>{authMessage && <div className={`auth-message ${authMessage.includes("envoyé") ? "" : "auth-error"}`} role="status">{authMessage}</div>}<div className="auth-security"><ShieldCheck size={15}/><span>Seules les personnes authentifiées peuvent consulter les données.</span></div></>}
     </section><div className="auth-foot">SUIVI SPORTIF · SIMPLE ET PERSONNEL</div></div>;
   }
 

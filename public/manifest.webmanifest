@@ -1,13 +1,13 @@
 {
-  "name": "Repère — suivi sportif",
-  "short_name": "Repère",
-  "description": "Suivi simple des entraînements et des performances.",
+  "name": "Blub.exe — aquarium sportif",
+  "short_name": "Blub.exe",
+  "description": "Ton aquarium sportif pour suivre tes entraînements et tes performances.",
   "lang": "fr-FR",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#101210",
-  "theme_color": "#101210",
+  "background_color": "#b9eff7",
+  "theme_color": "#b9eff7",
   "icons": [
     { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]

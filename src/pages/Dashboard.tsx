@@ -1,6 +1,7 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Clock3, Flame, Layers3, Plus, Trophy } from "lucide-react";
 import type { Exercise, Page, Workout } from "../types";
 import { formatDate, formatWeight, getWeekStart, workoutDuration, workoutSetCount, workoutVolume } from "../lib/format";
+import Blub from "../components/Blub";
 
 type Props = { workouts: Workout[]; exercises: Exercise[]; onStart?: () => void; onNavigate: (page: Page) => void; hasDraft: boolean };
 
@@ -27,7 +28,7 @@ export default function Dashboard({ workouts, exercises, onStart, onNavigate, ha
 
   return <div className="dashboard page-enter">
     <section className="welcome-row">
-      <div><div className="eyebrow"><span className="eyebrow-line" /> TON ESPACE SPORTIF</div><h1>On avance, <span>séance après séance.</span></h1><p className="page-intro">Chaque entraînement compte. Voici ton activité en un coup d’œil.</p></div>
+      <div className="dashboard-welcome"><div className="eyebrow"><span className="eyebrow-line" /> BLUB.EXE · TON AQUARIUM SPORTIF</div><div className="welcome-hero"><div className="mascot-orb"><Blub size={86} className="hero-fish" /></div><div><h1>Salut, <span>on nage vers tes objectifs.</span></h1><p className="page-intro">Chaque entraînement fait des vagues. Voici ton activité en un coup d’œil.</p></div></div></div>
       {onStart && <button className="button button-primary hero-button" onClick={onStart}><Plus size={18} /> {hasDraft ? "Reprendre ma séance" : "Démarrer une séance"}<ArrowRight size={16} /></button>}
     </section>
 
@@ -52,7 +53,7 @@ export default function Dashboard({ workouts, exercises, onStart, onNavigate, ha
 
       <article className="panel record-panel">
         <div className="panel-heading"><div><div className="eyebrow">TES REPÈRES</div><h2>Meilleures charges</h2></div><Trophy className="heading-icon" size={19} /></div>
-        {prs.length ? <div className="record-list">{prs.map(({ exercise, weight, date }, index) => <div className="record-row" key={exercise.id}><div className={`rank rank-${index + 1}`}>0{index + 1}</div><div className="record-copy"><strong>{exercise.name}</strong><small>{exercise.muscleGroup} · {formatDate(date, { day: "numeric", month: "short" })}</small></div><span className="record-weight">{formatWeight(weight)}</span></div>)}</div> : <div className="empty-record"><div className="empty-trophy"><Trophy size={20} /></div><strong>Tes records commencent ici</strong><span>Enregistre une séance pour voir tes meilleures charges.</span>{onStart && <button onClick={onStart}>Démarrer une séance <ArrowRight size={14} /></button>}</div>}
+        {prs.length ? <div className="record-list">{prs.map(({ exercise, weight, date }, index) => <div className="record-row" key={exercise.id}><div className={`rank rank-${index + 1}`}>0{index + 1}</div><div className="record-copy"><strong>{exercise.name}</strong><small>{exercise.muscleGroup} · {formatDate(date, { day: "numeric", month: "short" })}</small></div><span className="record-weight">{formatWeight(weight)}</span></div>)}</div> : <div className="empty-record"><div className="empty-trophy"><Blub size={45} /></div><strong>Blub attend ton premier record</strong><span>Enregistre une séance et il gardera un œil sur tes meilleures charges.</span>{onStart && <button onClick={onStart}>Démarrer une séance <ArrowRight size={14} /></button>}</div>}
       </article>
     </section>
 
@@ -63,7 +64,7 @@ export default function Dashboard({ workouts, exercises, onStart, onNavigate, ha
         <span className="recent-title"><strong>{workout.title}</strong><small>{workout.exercises.length} exercice{workout.exercises.length !== 1 ? "s" : ""} · {workoutSetCount(workout)} séries</small></span>
         <span className="recent-volume">{formatWeight(workoutVolume(workout))}</span>
         <span className="recent-duration">{workoutDuration(workout)} min</span><ArrowRight className="recent-arrow" size={16} />
-      </button>)}</div> : <div className="empty-recent"><span className="empty-plus"><Plus size={18} /></span><div><strong>Ton historique est prêt</strong><small>Ta première séance apparaîtra ici.</small></div>{onStart && <button className="button button-subtle" onClick={onStart}>Commencer <ArrowRight size={14} /></button>}</div>}
+      </button>)}</div> : <div className="empty-recent"><span className="empty-plus"><Blub size={34} /></span><div><strong>Blub garde une place pour ta séance</strong><small>Ton aquarium se remplira au fil de tes entraînements.</small></div>{onStart && <button className="button button-subtle" onClick={onStart}>Commencer <ArrowRight size={14} /></button>}</div>}
     </section>
   </div>;
 }
