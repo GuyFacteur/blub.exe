@@ -1,4 +1,4 @@
-import { Activity, ArrowRight, Award, Flame, Footprints, Scale, Sparkles, Trophy, Utensils } from "lucide-react";
+import { Activity, ArrowRight, Award, Flame, Footprints, Scale, Trophy, Utensils } from "lucide-react";
 import Blub from "../components/Blub";
 import { calculateXp, effectiveSets, evolutions, getLocalDateKey, levelThreshold } from "../lib/aquarium";
 import { formatWeight, getWeekStart, workoutVolume } from "../lib/format";
@@ -21,11 +21,23 @@ export default function Dashboard({ workouts, onStart, onNavigate, hasDraft, dai
   return <div className="dashboard page-enter aquahub-page">
     <section className="hub-overview-grid">
       <article className="panel hub-level-panel">
-        <div className="hub-level-top"><div><div className="eyebrow"><Sparkles size={13}/> BLUB ÉVOLUE</div><h2>Niveau {xp.level} <span>· {xp.name}</span></h2></div><div className="hub-level-fish"><Blub size={72} level={xp.level}/></div></div>
-        <div className="xp-progress-meta"><strong>{xp.totalXp.toLocaleString("fr-FR")} XP</strong><span>{xp.level < 30 ? `${xp.currentXp} / ${xp.neededXp} XP` : "Niveau maximum"}</span></div>
-        <div className="xp-progress-track" role="progressbar" aria-label="Progression vers le prochain niveau" aria-valuenow={Math.round(xp.progress * 100)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${xp.progress * 100}%` }}/></div>
-        <div className="xp-progress-footer"><span>{xp.level < 30 ? `${Math.max(0, nextLevelXp - xp.totalXp)} XP avant ${evolutions[nextEvolution - 1]}` : "Blub a atteint son évolution finale."}</span><span>+{xp.todayXp} XP aujourd’hui</span></div>
-        <button className="text-button hub-link" onClick={() => onNavigate("progress")}>Voir le bloc EvoLution <ArrowRight size={14}/></button>
+        <img className="level-widget-background" src="./images/aquahub-widget-bg.png" alt="" />
+        <div className="level-widget-content">
+          <div className="level-widget-stage">
+            <div className="level-widget-fish"><Blub size={190} level={xp.level}/></div>
+            <div className="level-widget-profile"><strong>Blub</strong><span>{xp.name}</span><div className="level-widget-level">Lv. <b>{xp.level}</b></div></div>
+          </div>
+          <section className="level-widget-gauge" aria-label="Expérience de Blub">
+            <div className="level-widget-gauge-heading"><strong>EXP</strong><span>{xp.level < 30 ? `${xp.currentXp.toLocaleString("fr-FR")} / ${xp.neededXp.toLocaleString("fr-FR")} XP` : "Niveau maximum"}</span></div>
+            <div className="level-widget-meter" role="progressbar" aria-label={`Progression de Blub vers le niveau ${Math.min(30, xp.level + 1)}`} aria-valuenow={xp.level < 30 ? xp.currentXp : xp.neededXp} aria-valuemin={0} aria-valuemax={Math.max(1, xp.neededXp)}>
+              <img src="./images/aqua-xp-frame.png" alt="" className="level-widget-meter-art" />
+              <span className="level-widget-meter-mask" />
+              <span className="level-widget-meter-fill" style={{ width: `${xp.progress * 80}%` }} />
+            </div>
+            <div className="level-widget-gauge-footer"><span>{xp.totalXp.toLocaleString("fr-FR")} XP cumulés</span><span>+{xp.todayXp.toLocaleString("fr-FR")} XP aujourd’hui</span></div>
+          </section>
+          <button className="level-widget-link" onClick={() => onNavigate("progress")}>Voir les évolutions <ArrowRight size={13}/></button>
+        </div>
       </article>
 
       <article className="panel daily-summary-panel">
