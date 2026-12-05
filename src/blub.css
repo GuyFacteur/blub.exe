@@ -436,6 +436,17 @@ input::placeholder, textarea::placeholder { color: #86a4b0; }
 .evolution-codex-card>small { color: #718e9b; font: 8px var(--mono); }
 .evolution-note { margin: 0 0 3px; color: #628392; font-size: 9px; line-height: 1.6; }
 
+/* BlubOdex discovery states: locked evolutions never reveal sprite or name. */
+.evolution-preview-panel .locked-look { color: #168dad; background: radial-gradient(circle at 32% 26%,rgba(255,255,255,.98),rgba(174,235,244,.74)); }
+.evolution-milestone-list>div { flex: 1 1 0; padding: 6px 3px; border: 1px solid rgba(255,255,255,.78); border-radius: 10px; background: rgba(255,255,255,.36); color: #168bab; }
+.evolution-milestone-list>div.active { border-color: rgba(47,197,222,.76); background: rgba(204,248,255,.78); box-shadow: inset 0 1px 0 white,0 0 8px rgba(30,178,205,.18); }
+.evolution-milestone-list span { color: #527d8e; font: 700 8px var(--mono); }
+.evolution-milestone-list small { color: #718e9b; font: 7px var(--mono); white-space: nowrap; }
+.evolution-codex-card.locked { opacity: .88; filter: none; background: linear-gradient(155deg,rgba(238,251,254,.78),rgba(211,240,247,.54)); }
+.evolution-codex-card.locked>strong { color: #52798a; font-size: 14px; }
+.evolution-codex-fish.is-hidden { width: 70px; height: 73px; }
+.evolution-codex-locked-art { width: 58px; height: 58px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.98); border-radius: 50%; background: radial-gradient(circle at 31% 25%,rgba(255,255,255,.98),rgba(175,235,246,.55) 68%,rgba(61,182,204,.18)); box-shadow: inset 0 2px 8px white,0 4px 11px rgba(24,118,144,.12),0 0 12px rgba(55,195,220,.13); color: #168cac; }
+
 @media (max-width: 1120px) {
   .datarium-charts { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .datarium-charts .metric-chart-card:last-child { grid-column: 1 / -1; }
@@ -636,9 +647,13 @@ input::placeholder, textarea::placeholder { color: #86a4b0; }
 }
 
 /* AquaHUB level widget · Windows 7 / Frutiger Aero */
+.hub-overview-grid { grid-template-columns: minmax(0,1.58fr) minmax(250px,.82fr); align-items: stretch; }
+.hub-level-column { min-width: 0; display: grid; align-content: start; gap: 12px; }
+.hub-training-stats { grid-template-columns: minmax(0,1fr); align-content: start; gap: 10px; margin-bottom: 0; }
+.hub-training-stats .stat-card { min-height: 112px; }
 .hub-level-panel.level-widget {
   position: relative;
-  min-height: 300px;
+  min-height: 380px;
   padding: 0;
   overflow: hidden;
   isolation: isolate;
@@ -647,26 +662,40 @@ input::placeholder, textarea::placeholder { color: #86a4b0; }
   background: #0876c7;
   box-shadow: inset 0 1px 0 white, 0 15px 32px rgba(13,73,98,.24);
 }
-.level-widget-background { position: absolute; z-index: 0; inset: -4%; width: 108%; height: 108%; max-width: none; object-fit: cover; object-position: center; border-radius: inherit; }
+.level-widget-background { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: center; border-radius: inherit; }
 .level-widget::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg,rgba(0,43,99,.04),transparent 58%,rgba(0,43,99,.12)),linear-gradient(180deg,rgba(4,88,157,.03),transparent 48%,rgba(0,38,86,.23)); pointer-events: none; }
-.level-widget-content { position: relative; z-index: 2; min-height: 300px; color: #fff; font-family: "Segoe UI", "Segoe UI Variable", Tahoma, sans-serif; font-variant-numeric: tabular-nums; font-synthesis: none; }
-.level-widget-stage { position: absolute; inset: 0 0 83px; }
-.level-widget-fish { position: absolute; top: 0; left: 3%; width: 57%; height: 100%; display: grid; place-items: center; animation: blub-swim 3.8s ease-in-out infinite; }
+.level-widget-content { position: relative; z-index: 2; min-height: 380px; color: #fff; font-family: "Segoe UI", "Segoe UI Variable", Tahoma, sans-serif; font-variant-numeric: tabular-nums; font-synthesis: none; }
+.level-widget-stage { position: absolute; inset: 0 0 90px; }
+.level-widget-fish { position: absolute; top: 0; left: 4%; width: 56%; height: 100%; display: grid; place-items: center; animation: blub-swim 3.8s ease-in-out infinite; }
 .level-widget-fish.is-leveling-up { animation: fish-level-up 1.15s ease-in-out; }
-.level-widget-fish-art { display: block; width: min(100%,280px); height: min(100%,190px); object-fit: contain; filter: drop-shadow(0 8px 8px rgba(0,34,81,.34)) drop-shadow(0 0 12px rgba(164,255,255,.47)); animation: evolution-sprite-arrive .72s ease-out both; }
+.level-widget-fish-art { display: block; width: min(100%,340px); height: min(100%,245px); object-fit: contain; filter: drop-shadow(0 8px 8px rgba(0,34,81,.34)) drop-shadow(0 0 12px rgba(164,255,255,.47)); animation: evolution-sprite-arrive .72s ease-out both; }
 .level-widget-profile { position: absolute; top: 8%; right: 8%; width: 40%; display: grid; justify-items: center; gap: 5px; text-align: center; }
 .level-widget-profile>strong { color: #fff; font: 700 clamp(21px,2.2vw,27px)/1.1 "Segoe UI", "Segoe UI Variable", Tahoma, sans-serif; text-shadow: 0 2px 6px rgba(0,41,95,.65); }
 .level-widget-profile>span { max-width: 100%; color: rgba(235,252,255,.94); font: 600 10px/1.2 "Segoe UI", "Segoe UI Variable", Tahoma, sans-serif; text-shadow: 0 1px 4px rgba(0,38,87,.7); }
 .level-widget-level { min-width: 102px; margin-top: 2px; padding: 4px 14px 6px; border: 2px solid rgba(102,248,255,.98); border-radius: 999px; background: linear-gradient(180deg,rgba(1,63,131,.88),rgba(4,35,95,.92)); box-shadow: inset 0 1px 0 rgba(255,255,255,.68),0 0 8px #48f4ff,0 0 17px rgba(46,233,255,.66); color: #fff2a1; font: 700 20px/1.1 "Segoe UI", "Segoe UI Variable", Tahoma, sans-serif; text-shadow: 0 1px 5px rgba(255,229,85,.72); }
 .level-widget-level b { font-weight: 700; }
-.level-widget-gauge { position: absolute; z-index: 3; left: 5.5%; right: 5.5%; bottom: 11px; min-height: 83px; padding: 8px 15px 6px; border: 1px solid rgba(255,255,255,.88); border-radius: 20px; background: linear-gradient(180deg,rgba(9,72,132,.87),rgba(2,38,92,.94)); box-shadow: inset 0 1px 0 rgba(255,255,255,.6),0 8px 20px rgba(0,33,79,.32); backdrop-filter: blur(7px) saturate(1.2); }
+.level-widget-gauge { position: absolute; z-index: 3; left: 5.5%; right: 5.5%; bottom: 13px; min-height: 83px; padding: 8px 15px 6px; border: 1px solid rgba(255,255,255,.9); border-radius: 20px; background: linear-gradient(180deg,rgba(8,67,130,.92),rgba(2,34,88,.96)); box-shadow: inset 0 1px 0 rgba(255,255,255,.68),inset 0 -7px 15px rgba(0,20,65,.32),0 8px 20px rgba(0,33,79,.36); backdrop-filter: blur(7px) saturate(1.2); }
 .level-widget-gauge-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 1px; color: #fff; text-shadow: 0 1px 4px rgba(0,27,64,.55); }
 .level-widget-gauge-heading strong { font: 700 14px/1.2 "Segoe UI", "Segoe UI Variable", Tahoma, sans-serif; letter-spacing: .3px; }
 .level-widget-gauge-heading span { font: 600 12px/1.2 "Segoe UI", "Segoe UI Variable", Tahoma, sans-serif; white-space: nowrap; }
-.level-widget-meter { position: relative; height: 27px; margin: 3px -6px 0; overflow: hidden; border-radius: 999px; }
-.level-widget-meter-art { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: center 52%; pointer-events: none; }
-.level-widget-meter-mask { position: absolute; z-index: 1; top: 18%; right: 9.5%; bottom: 18%; left: 9.5%; border: 1px solid rgba(157,236,255,.62); border-radius: 999px; background: linear-gradient(180deg,rgba(1,28,70,.97),rgba(2,47,105,.98)); box-shadow: inset 0 2px 5px rgba(0,11,45,.8),0 0 4px rgba(72,218,255,.48); }
-.level-widget-meter-fill { position: absolute; z-index: 2; top: 28%; bottom: 28%; left: 10.1%; display: block; border-radius: 999px; background: linear-gradient(90deg,#19c9f3,#45f4f4 70%,#7affef); box-shadow: inset 0 1px 0 rgba(255,255,255,.92),0 0 8px rgba(58,244,255,.95),0 0 14px rgba(35,181,255,.78); transition: width .45s cubic-bezier(.2,.8,.2,1); }
+.level-widget-meter { position: relative; height: 34px; margin: 4px -6px 0; overflow: hidden; border-radius: 999px; isolation: isolate; }
+.level-widget-meter-track { position: absolute; z-index: 0; inset: 6px 6.1%; border: 1px solid rgba(167,247,255,.93); border-radius: 999px; background: linear-gradient(180deg,rgba(0,26,69,.96),rgba(2,65,123,.98)); box-shadow: 0 0 0 2px rgba(24,178,231,.54),inset 0 2px 6px rgba(0,9,40,.9),inset 0 -1px 0 rgba(92,220,255,.45),0 0 10px rgba(39,194,255,.34); }
+.level-widget-meter-track::after { content: ""; position: absolute; inset: -4px; border: 1px solid rgba(226,255,255,.42); border-radius: inherit; box-shadow: 0 0 4px rgba(101,244,255,.6); }
+.level-widget-meter-fill { position: absolute; z-index: 1; top: 9px; bottom: 9px; left: 6.6%; display: block; overflow: hidden; border-radius: 999px; background: linear-gradient(90deg,#03aee5 0%,#15d6ed 48%,#63fff0 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.96),inset 0 -2px 3px rgba(0,109,170,.28),0 0 7px rgba(58,244,255,.92),0 0 15px rgba(35,181,255,.78); transition: width .52s cubic-bezier(.2,.8,.2,1); }
+.level-widget-meter-fill::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 18% 120%,rgba(255,255,255,.5) 0 12%,transparent 13%),radial-gradient(ellipse at 48% -20%,rgba(255,255,255,.34) 0 13%,transparent 14%),repeating-linear-gradient(165deg,transparent 0 8px,rgba(228,255,255,.13) 9px 10px,transparent 11px 18px); opacity: .46; mix-blend-mode: screen; pointer-events: none; }
+.level-widget-meter-fill::after { content: ""; position: absolute; top: 1px; right: 0; left: 0; height: 42%; border-radius: inherit; background: linear-gradient(180deg,rgba(255,255,255,.68),rgba(255,255,255,.12) 66%,transparent); pointer-events: none; }
+.level-widget-meter-bubble { position: absolute; bottom: -9px; z-index: 2; width: 7px; height: 7px; border: 1px solid rgba(230,255,255,.9); border-radius: 50%; background: radial-gradient(circle at 30% 25%,#fff,rgba(160,249,255,.34) 32%,rgba(24,170,235,.16)); box-shadow: 0 0 4px rgba(224,255,255,.76),inset 0 0 2px white; animation: xp-bubble-rise 3.2s ease-in infinite; }
+.meter-bubble-one { left: 22%; animation-delay: -.6s; }
+.meter-bubble-two { left: 54%; width: 5px; height: 5px; animation-delay: -2.1s; animation-duration: 3.8s; }
+.meter-bubble-three { left: 78%; width: 4px; height: 4px; animation-delay: -1.3s; animation-duration: 2.8s; }
+.level-widget-meter-sheen { position: absolute; z-index: 2; top: 6px; bottom: 6px; left: -22%; width: 17%; transform: skewX(-23deg); background: linear-gradient(90deg,transparent,rgba(227,255,255,.34),rgba(255,255,255,.68),rgba(195,255,255,.28),transparent); filter: blur(1px); animation: xp-meter-glide 5.8s ease-in-out infinite; pointer-events: none; }
+.level-widget-meter-reef { position: absolute; z-index: 3; bottom: 0; width: 25px; height: 24px; pointer-events: none; }
+.meter-reef-left { left: 1.2%; }
+.meter-reef-right { right: 1.2%; transform: scaleX(-1); }
+.level-widget-meter-reef i { position: absolute; bottom: 4px; width: 5px; height: 16px; border-radius: 100% 0 100% 0; background: linear-gradient(180deg,#bcffb9,#31dbb2 75%); box-shadow: 0 0 4px rgba(115,255,205,.72); transform: rotate(-24deg); }
+.level-widget-meter-reef i:nth-child(2) { left: 9px; height: 12px; transform: rotate(28deg); }
+.level-widget-meter-reef b { position: absolute; bottom: 2px; left: 5px; width: 14px; height: 7px; border-radius: 9px 9px 4px 4px; background: linear-gradient(180deg,#a8e8ff,#477fc0); box-shadow: inset 0 1px 0 #eaffff,0 1px 3px rgba(0,20,68,.65); }
+.level-widget-meter-reef em { position: absolute; top: 2px; right: 3px; width: 6px; height: 6px; border: 1px solid rgba(234,255,255,.95); border-radius: 50%; background: radial-gradient(circle at 30% 25%,#fff,rgba(111,225,255,.25)); box-shadow: 0 0 4px #72f6ff; animation: xp-reef-bubble 2.4s ease-in-out infinite; }
 .level-widget-gauge-footer { display: flex; justify-content: space-between; gap: 8px; padding: 2px 1px 0; color: rgba(221,246,255,.88); font: 600 8px/1.15 "Segoe UI", "Segoe UI Variable", Tahoma, sans-serif; }
 .level-widget-content.is-leveling-up .level-widget-meter-fill { transition-duration: 1.05s; }
 .level-widget-link { position: absolute; z-index: 2; right: 9%; bottom: 104px; display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid rgba(197,251,255,.68); border-radius: 999px; background: rgba(0,69,137,.52); box-shadow: inset 0 1px 0 rgba(255,255,255,.45),0 3px 8px rgba(0,40,89,.2); color: #f0fdff; font: 600 9px/1 "Segoe UI", "Segoe UI Variable", Tahoma, sans-serif; cursor: pointer; }
@@ -681,22 +710,36 @@ input::placeholder, textarea::placeholder { color: #86a4b0; }
 @keyframes evolution-sprite-arrive { 0% { opacity: 0; transform: translateY(7px) scale(.86); } 72% { opacity: 1; transform: translateY(-2px) scale(1.035); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes fish-level-up { 0%,100% { transform: translateY(0) scale(1); } 34% { transform: translateY(-13px) scale(1.08); } 68% { transform: translateY(2px) scale(.98); } }
 @keyframes evolution-celebration-in { from { opacity: 0; transform: translate(-50%,-8px) scale(.88); } to { opacity: 1; transform: translate(-50%,0) scale(1); } }
+@keyframes xp-bubble-rise { 0% { opacity: 0; transform: translate3d(0,7px,0) scale(.7); } 18% { opacity: .72; } 80% { opacity: .5; } 100% { opacity: 0; transform: translate3d(5px,-22px,0) scale(1.08); } }
+@keyframes xp-meter-glide { 0%,16% { left: -22%; opacity: 0; } 25% { opacity: .78; } 64% { opacity: .58; } 82%,100% { left: 108%; opacity: 0; } }
+@keyframes xp-reef-bubble { 0%,100% { opacity: .5; transform: translateY(1px); } 50% { opacity: 1; transform: translateY(-3px); } }
 
 @media (max-width: 650px) {
-  .hub-level-panel.level-widget, .level-widget-content { min-height: 278px; }
-  .level-widget-stage { bottom: 82px; }
+  .hub-overview-grid { grid-template-columns: minmax(0,1fr); }
+  .hub-training-stats { grid-template-columns: minmax(0,1fr); }
+  .hub-training-stats .stat-card { min-height: 105px; padding: 11px; }
+  .hub-level-panel.level-widget, .level-widget-content { min-height: 290px; }
+  .level-widget-stage { bottom: 78px; }
   .level-widget-fish { left: 1%; width: 56%; }
-  .level-widget-fish-art { width: min(100%,220px); height: min(100%,168px); }
+  .level-widget-fish-art { width: min(100%,220px); height: min(100%,175px); }
   .level-widget-profile { top: 7%; right: 5%; width: 42%; gap: 4px; }
   .level-widget-profile>strong { font-size: 21px; }
   .level-widget-profile>span { font-size: 9px; }
   .level-widget-level { min-width: 87px; padding: 4px 10px 5px; font-size: 18px; }
-  .level-widget-gauge { left: 4%; right: 4%; bottom: 9px; min-height: 77px; padding: 7px 10px 5px; border-radius: 16px; }
+  .level-widget-gauge { left: 4%; right: 4%; bottom: 9px; min-height: 78px; padding: 7px 10px 5px; border-radius: 16px; }
   .level-widget-gauge-heading strong { font-size: 12px; }
   .level-widget-gauge-heading span { font-size: 10px; }
   .level-widget-meter { height: 25px; margin-top: 2px; }
+  .level-widget-meter-track { inset: 5px 6.1%; }
+  .level-widget-meter-fill { top: 8px; bottom: 8px; }
+  .level-widget-meter-reef { transform: scale(.85); transform-origin: bottom left; }
+  .meter-reef-right { transform: scaleX(-1) scale(.85); transform-origin: bottom right; }
   .level-widget-gauge-footer { font-size: 7px; }
   .level-widget-link { right: 5%; bottom: 96px; padding: 4px 7px; font-size: 8px; }
   .level-up-celebration { top: 9px; max-width: 76%; padding: 7px 10px; }
   .level-up-celebration strong { font-size: 9px; }
+}
+
+@media (max-width: 850px) {
+  .hub-overview-grid { grid-template-columns: minmax(0,1fr); }
 }

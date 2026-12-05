@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Activity, ArrowRight, Award, Flame, Footprints, Scale, Sparkles, Trophy, Utensils } from "lucide-react";
+import { Activity, ArrowRight, Award, Flame, Footprints, LockKeyhole, Scale, Sparkles, Trophy, Utensils } from "lucide-react";
 import Blub from "../components/Blub";
 import EvolutionSprite from "../components/EvolutionSprite";
 import { getBlubEvolution } from "../data/evolutions";
@@ -64,7 +64,8 @@ export default function Dashboard({ workouts, onStart, onNavigate, hasDraft, dai
 
   return <div className="dashboard page-enter aquahub-page">
     <section className="hub-overview-grid">
-      <article className="panel hub-level-panel">
+      <div className="hub-level-column">
+      <article className="panel hub-level-panel level-widget">
         <img className="level-widget-background" src="./images/aquahub-widget-bg.png" alt="" />
         <div className={`level-widget-content ${isLevelingUp ? "is-leveling-up" : ""}`}>
           <div className="level-widget-stage">
@@ -74,13 +75,19 @@ export default function Dashboard({ workouts, onStart, onNavigate, hasDraft, dai
           <section className="level-widget-gauge" aria-label="Expérience de Blub">
             <div className="level-widget-gauge-heading"><strong>EXP</strong><span>{xp.level < 30 ? `${xp.currentXp.toLocaleString("fr-FR")} / ${xp.neededXp.toLocaleString("fr-FR")} XP` : "Niveau maximum"}</span></div>
             <div className="level-widget-meter" role="progressbar" aria-label={`Progression de Blub vers le niveau ${Math.min(30, displayLevel + 1)}`} aria-valuenow={xp.level < 30 ? meterFillOverride === 1 ? xp.neededXp : xp.currentXp : xp.neededXp} aria-valuemin={0} aria-valuemax={Math.max(1, xp.neededXp)}>
-              <img src="./images/aqua-xp-frame.png" alt="" className="level-widget-meter-art" />
-              <span className="level-widget-meter-mask" />
-              <span className="level-widget-meter-fill" style={{ width: `${shownProgress * 80}%` }} />
+              <span className="level-widget-meter-track" />
+              <span className="level-widget-meter-fill" style={{ width: `${shownProgress * 86.8}%` }}>
+                <i className="level-widget-meter-bubble meter-bubble-one" />
+                <i className="level-widget-meter-bubble meter-bubble-two" />
+                <i className="level-widget-meter-bubble meter-bubble-three" />
+              </span>
+              <span className="level-widget-meter-sheen" />
+              <span className="level-widget-meter-reef meter-reef-left" aria-hidden="true"><i/><i/><b/><em/></span>
+              <span className="level-widget-meter-reef meter-reef-right" aria-hidden="true"><i/><i/><b/><em/></span>
             </div>
             <div className="level-widget-gauge-footer"><span>{xp.totalXp.toLocaleString("fr-FR")} XP cumulés</span><span>+{xp.todayXp.toLocaleString("fr-FR")} XP aujourd’hui</span></div>
           </section>
-          <button className="level-widget-link" onClick={() => onNavigate("progress")}>Voir les évolutions <ArrowRight size={13}/></button>
+          <button className="level-widget-link" onClick={() => onNavigate("progress")}>Ouvrir le BlubOdex <ArrowRight size={13}/></button>
         </div>
         {celebrationLevel !== null && <div className="level-up-celebration" role="status" aria-live="polite"><Sparkles size={16}/><span><strong>BLUB A ÉVOLUÉ !</strong><small>{getBlubEvolution(celebrationLevel).name}</small></span><Sparkles size={16}/></div>}
       </article>
@@ -93,12 +100,13 @@ export default function Dashboard({ workouts, onStart, onNavigate, hasDraft, dai
           <div><Footprints size={17}/><span>Pas</span><strong>{today?.steps === undefined ? "—" : today.steps.toLocaleString("fr-FR")}</strong></div>
         </div>
       </article>
-    </section>
+      </div>
 
     <section className="stats-grid hub-training-stats" aria-label="Bilan sportif hebdomadaire">
       <article className="stat-card"><div className="stat-heading"><span>SÉANCES CETTE SEMAINE</span><div className="stat-icon"><Activity size={18}/></div></div><div className="stat-value">{weekly.length}<small> séances</small></div><div className="stat-foot">validées depuis lundi</div></article>
       <article className="stat-card"><div className="stat-heading"><span>SÉRIES EFFECTIVES</span><div className="stat-icon"><Award size={18}/></div></div><div className="stat-value">{weeklySets}<small> séries</small></div><div className="stat-foot">sur la semaine</div></article>
       <article className="stat-card"><div className="stat-heading"><span>VOLUME SOULEVÉ</span><div className="stat-icon"><Flame size={18}/></div></div><div className="stat-value">{weeklyVolume >= 1000 ? `${(weeklyVolume / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })}` : weeklyVolume.toLocaleString("fr-FR")}<small> {weeklyVolume >= 1000 ? "t" : "kg"}</small></div><div className="stat-foot">cette semaine</div></article>
+    </section>
     </section>
 
     <section className="hub-grid">
@@ -112,10 +120,10 @@ export default function Dashboard({ workouts, onStart, onNavigate, hasDraft, dai
         <p className="xp-rule-note">Une saisie modifiée le même jour ne rapporte pas une seconde fois les points de la donnée.</p>
       </article>
 
-      <article className="panel evolution-preview-panel"><div className="panel-heading"><div><div className="eyebrow">CODEX D’ÉVOLUTION</div><h2>30 formes pour Blub</h2></div><button className="text-button" onClick={() => onNavigate("progress")}>Explorer <ArrowRight size={14}/></button></div>
+      <article className="panel evolution-preview-panel"><div className="panel-heading"><div><div className="eyebrow">BLUBODEX · COLLECTION DE BLUB</div><h2>Les apparences découvertes</h2></div><button className="text-button" onClick={() => onNavigate("progress")}>Explorer <ArrowRight size={14}/></button></div>
         <div className="evolution-preview-current"><div className="evolution-preview-orb"><Blub size={100} level={xp.level}/></div><div><small>APPARENCE ACTUELLE</small><strong>{xp.name}</strong><span>Niveau {xp.level} / 30</span></div></div>
-        <div className="evolution-next-card"><div className="locked-look"><Blub size={45} level={nextEvolution}/></div><div><small>PROCHAINE APPARENCE</small><strong>{xp.level < 30 ? getBlubEvolution(nextEvolution).name : "Collection complète"}</strong><span>{xp.level < 30 ? `${Math.max(0, nextLevelXp - xp.totalXp)} XP restants` : "Blub est au sommet."}</span></div></div>
-        <div className="evolution-milestone-list" aria-label="Prochains paliers">{nextMilestones.map((stage) => <div key={stage} className={stage === nextEvolution ? "active" : ""}><Blub size={38} level={stage}/><span>Niv. {stage}</span></div>)}</div>
+        <div className="evolution-next-card"><div className="locked-look" aria-hidden="true"><LockKeyhole size={20}/></div><div><small>PROCHAINE APPARENCE</small><strong>{xp.level < 30 ? "?" : "Collection complète"}</strong><span>{xp.level < 30 ? `${Math.max(0, nextLevelXp - xp.totalXp).toLocaleString("fr-FR")} XP restants` : "Blub est au sommet."}</span></div></div>
+        <div className="evolution-milestone-list" aria-label="Prochains paliers">{nextMilestones.map((stage) => <div key={stage} className={stage === nextEvolution ? "active" : ""}><LockKeyhole size={15}/><span>Niv. {stage}</span><small>{levelThreshold(stage).toLocaleString("fr-FR")} XP</small></div>)}</div>
       </article>
     </section>
 
