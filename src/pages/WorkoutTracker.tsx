@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Check, ChevronDown, Clock3, Dumbbell, Plus, Save, Trash2, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowLeft, Check, ChevronDown, Dumbbell, Plus, Save, Trash2, X } from "lucide-react";
 import type { Exercise, Workout, WorkoutExercise } from "../types";
 import { formatDate, formatWeight } from "../lib/format";
 
@@ -8,17 +8,11 @@ type Props = { draft: Workout; exercises: Exercise[]; onChange: (draft: Workout)
 export default function WorkoutTracker({ draft, exercises, onChange, onSave, onCancel }: Props) {
   const [selectedId, setSelectedId] = useState("");
   const [search, setSearch] = useState("");
-  const [elapsed, setElapsed] = useState(0);
   const isEditing = Boolean(draft.endedAt);
   const setCount = draft.exercises.reduce((total, exercise) => total + exercise.sets.length, 0);
   const invalidSet = draft.exercises.some((exercise) => exercise.sets.some((set) => !Number.isInteger(set.reps) || set.reps < 1 || set.weight < 0 || (set.rpe !== undefined && (set.rpe < 1 || set.rpe > 10))));
   const sessionVolume = draft.exercises.reduce((total, exercise) => total + exercise.sets.reduce((sum, set) => sum + set.weight * set.reps, 0), 0);
   const matches = useMemo(() => exercises.filter((exercise) => `${exercise.name} ${exercise.muscleGroup}`.toLocaleLowerCase("fr").includes(search.toLocaleLowerCase("fr"))), [exercises, search]);
-
-  useEffect(() => {
-    const update = () => setElapsed(Math.max(0, Math.floor(((draft.endedAt ? new Date(draft.endedAt).getTime() : Date.now()) - new Date(draft.startedAt).getTime()) / 1000)));
-    update(); const timer = window.setInterval(update, 1000); return () => window.clearInterval(timer);
-  }, [draft.startedAt]);
 
   const addExercise = () => {
     const exercise = exercises.find((item) => item.id === selectedId);
@@ -52,16 +46,14 @@ export default function WorkoutTracker({ draft, exercises, onChange, onSave, onC
   }) });
   const removeSet = (exerciseId: string, setId: string) => onChange({ ...draft, exercises: draft.exercises.map((exercise) => exercise.id === exerciseId ? { ...exercise, sets: exercise.sets.filter((set) => set.id !== setId) } : exercise) });
   const removeExercise = (exerciseId: string) => onChange({ ...draft, exercises: draft.exercises.filter((exercise) => exercise.id !== exerciseId) });
-  const formatTimer = (seconds: number) => `${String(Math.floor(seconds / 3600)).padStart(2, "0")}:${String(Math.floor((seconds % 3600) / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
-
   return <div className="tracker page-enter">
     <div className="tracker-topline"><button className="back-button" onClick={onCancel}><ArrowLeft size={16} /> Retour</button><span className="live-pill"><span /> {isEditing ? "MODIFICATION" : "SÉANCE EN COURS"}</span></div>
-    <div className="tracker-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> {isEditing ? "AJUSTER TES REPÈRES" : "À TOI DE JOUER"}</div><input className="workout-title-input" value={draft.title} onChange={(event) => onChange({ ...draft, title: event.target.value })} aria-label="Nom de la séance" maxLength={70} placeholder="Nom de la séance"/><p className="tracker-date">{formatDate(draft.startedAt, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p></div><div className="timer-card"><Clock3 size={16} /><span>{formatTimer(elapsed)}</span><small>{isEditing ? "durée" : "temps écoulé"}</small></div></div>
+    <div className="tracker-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> {isEditing ? "AJUSTER TES REPÈRES" : "À TOI DE JOUER"}</div><input className="workout-title-input" value={draft.title} onChange={(event) => onChange({ ...draft, title: event.target.value })} aria-label="Nom de la séance" maxLength={70} placeholder="Nom de la séance"/><p className="tracker-date">{formatDate(draft.startedAt, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p></div></div>
     <div className="tracker-layout">
       <div className="tracker-main">
         {draft.exercises.length ? <div className="tracker-exercises">
           {draft.exercises.map((exercise, exerciseIndex) => <article className="exercise-card" key={exercise.id}>
-            <header className="exercise-card-heading"><div className="exercise-number">{String(exerciseIndex + 1).padStart(2, "0")}</div><div className="exercise-card-title"><h3>{exercise.exerciseName}</h3><span>{exercises.find((item) => item.id === exercise.exerciseId)?.muscleGroup ?? "Exercice"}</span></div><button className="icon-button danger-hover" onClick={() => removeExercise(exercise.id)} aria-label={`Supprimer ${exercise.exerciseName}`}><Trash2 size={17} /></button></header>
+            <header className="exercise-card-heading"><div className="exercise-number">{String(exerciseIndex + 1).padStart(2, "0")}</div><div className="exercise-card-title"><h3>{exercise.exerciseName}</h3><span>{exercise.muscleGroup ?? exercises.find((item) => item.id === exercise.exerciseId)?.muscleGroup ?? "Exercice"}</span></div><button className="icon-button danger-hover" onClick={() => removeExercise(exercise.id)} aria-label={`Supprimer ${exercise.exerciseName}`}><Trash2 size={17} /></button></header>
             <div className="set-table"><div className="set-head"><span>SÉRIE</span><span>CHARGE <small>KG</small></span><span>REPS</span><span>RPE <small>OPT.</small></span><span /></div>
               {exercise.sets.map((set, index) => <div className="set-row" key={set.id}><span className="set-number">{String(index + 1).padStart(2, "0")}</span>
                 <label className="number-input"><input aria-label={`Série ${index + 1}, charge`} type="number" min="0" step="0.5" inputMode="decimal" value={set.weight} onChange={(event) => changeSet(exercise.id, set.id, "weight", event.target.value)} /><span>kg</span></label>

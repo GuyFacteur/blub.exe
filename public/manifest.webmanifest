@@ -1,6 +1,6 @@
 {
-  "name": "Blub.exe — aquarium sportif",
-  "short_name": "Blub.exe",
+  "name": "AquaHUB",
+  "short_name": "AquaHUB",
   "description": "AquaHUB, Datarium et suivi de tes entraînements dans un aquarium vivant.",
   "lang": "fr-FR",
   "start_url": "./",

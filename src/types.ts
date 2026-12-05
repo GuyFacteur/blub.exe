@@ -39,4 +39,4 @@ export type DailyLog = {
   steps?: number;
 };
 
-export type Page = "home" | "workout" | "history" | "datarium" | "progress";
+export type Page = "home" | "lab" | "workout" | "history" | "datarium" | "progress";

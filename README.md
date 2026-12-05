@@ -5,8 +5,8 @@ BLUB.EXE est une application personnelle de suivi sportif, habillée comme un aq
 ## Fonctionnalités
 
 - **AquaHUB** : niveau et expérience de Blub, évolution de sa forme, bilan de la semaine et repères du jour.
-- **Le Lab’O** : séances, séries, répétitions, charges, RPE, notes et brouillon sauvegardé automatiquement.
-- Historique consultable, modifiable et supprimable.
+- **Le Lab’O** : bloc préparé UPPER / LOWER / UPPER2, séances préremplies, séries, répétitions, charges, RPE et notes.
+- **Carnet du Lab'O** : historique consultable, modifiable et supprimable.
 - **Datarium** : relevés quotidiens du poids du corps, des calories consommées et des pas, avec graphiques sur 14 jours.
 - **EvoLution** : séances, séries effectives, volume hebdomadaire et répartition musculaire sur les 4 dernières semaines.
 - Expérience gagnée en enregistrant une séance, des séries, des records personnels et les données quotidiennes. Les paliers de pas sont attribués une seule fois par journée.
@@ -17,7 +17,7 @@ BLUB.EXE est une application personnelle de suivi sportif, habillée comme un aq
 
 ## Direction visuelle
 
-L’interface utilise les icônes fournies, un fond sous-marin, des panneaux translucides et des bulles animées. Les 30 variantes de Blub sont dessinées en SVG et les animations respectent la préférence de réduction des mouvements du système.
+L’interface utilise les icônes fournies, un fond sous-marin, des panneaux plus opaques pour renforcer la lisibilité et des bulles animées. Les 30 variantes de Blub sont dessinées en SVG et les animations respectent la préférence de réduction des mouvements du système.
 
 ## Lancer en local
 

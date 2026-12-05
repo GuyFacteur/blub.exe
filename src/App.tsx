@@ -3,14 +3,15 @@ import type { Session } from "@supabase/supabase-js";
 import { ArrowRight, Cloud, Dumbbell, Mail, ShieldCheck } from "lucide-react";
 import AppShell from "./components/AppShell";
 import Toast from "./components/Toast";
-import Blub from "./components/Blub";
 import Dashboard from "./pages/Dashboard";
+import LabO from "./pages/LabO";
 import WorkoutTracker from "./pages/WorkoutTracker";
 import History from "./pages/History";
 import Datarium from "./pages/Datarium";
 import Evolution from "./pages/Evolution";
 import { loadLocalDailyLogs, loadLocalDraft, loadLocalExercises, loadLocalWorkouts, saveLocalDailyLogs, saveLocalDraft, saveLocalExercises, saveLocalWorkouts } from "./data/local";
 import { deleteCloudWorkout, loadCloudData, saveCloudWorkout, supabase } from "./data/cloud";
+import { createWorkoutFromPlan, type PlannedSession } from "./data/trainingBlock";
 import { calculateXp } from "./lib/aquarium";
 import { formatDate } from "./lib/format";
 import type { DailyLog, Exercise, Page, Workout } from "./types";
@@ -102,6 +103,14 @@ export default function App() {
   useEffect(() => { if (readOnly && page === "workout") setPage("home"); }, [readOnly, page]);
 
   const startWorkout = () => { setDraft((current) => current ?? newWorkout()); setPage("workout"); };
+  const startPlannedWorkout = (session: PlannedSession) => {
+    if (draft && (draft.exercises.length > 0 || draft.notes?.trim())) {
+      setPage("workout");
+      setToast({ kind: "error", message: "Reprends ou termine ta séance en cours avant d’en démarrer une autre." });
+      return;
+    }
+    setDraft(createWorkoutFromPlan(session)); setPage("workout");
+  };
   const finishWorkout = (value: Workout) => {
     const existing = workouts.find((item) => item.id === value.id);
     const completed = { ...value, title: value.title.trim() || "Séance sans titre", endedAt: existing?.endedAt ?? new Date().toISOString() };
@@ -138,16 +147,17 @@ export default function App() {
   const xp = calculateXp(workouts, dailyLogs);
 
   if (supabase && (cloudStatus === "loading" || cloudStatus === "signedOut")) {
-    return <div className="auth-screen"><div className="auth-brand"><span className="brand-mark"><Blub size={35} className="brand-fish" /></span><span className="brand-word">BLUB<span className="brand-period">.EXE</span></span></div><section className="auth-card">
+    return <div className="auth-screen"><div className="auth-brand"><img src="./images/blub-app-icon.png" alt="" className="brand-app-icon" /></div><section className="auth-card">
       <div className="auth-icon">{cloudStatus === "loading" ? <Cloud size={21}/> : <ShieldCheck size={21}/>}</div>
       {cloudStatus === "loading" ? <><div className="eyebrow">ESPACE PRIVÉ</div><h1>Connexion à ton aquarium…</h1><p>Vérification de la session et chargement des données.</p><div className="auth-loader"/></> : <><div className="eyebrow">ACCÈS PRIVÉ</div><h1>Retrouve ton aquarium.</h1><p>Entre l’adresse liée à ton espace pour recevoir un lien de connexion sécurisé.</p><form className="auth-form" onSubmit={sendMagicLink}><label htmlFor="auth-email">Adresse e-mail</label><div className="auth-email"><Mail size={17}/><input id="auth-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="toi@exemple.fr"/></div><button className="button button-primary" disabled={authBusy}>{authBusy ? "Envoi en cours…" : "Recevoir mon lien"}<ArrowRight size={16}/></button></form>{authMessage && <div className={`auth-message ${authMessage.includes("envoyé") ? "" : "auth-error"}`} role="status">{authMessage}</div>}<div className="auth-security"><ShieldCheck size={15}/><span>Seules les personnes authentifiées peuvent consulter les données.</span></div></>}
     </section><div className="auth-foot">SUIVI SPORTIF · SIMPLE ET PERSONNEL</div></div>;
   }
 
   const cloudLabel = !supabase ? "Sur cet appareil" : readOnly ? "Lecture seule" : cloudStatus === "ready" ? "Synchronisé" : "Connexion locale";
-  return <AppShell page={page} onNavigate={setPage} onStart={readOnly ? undefined : startWorkout} startLabel={draft ? "Reprendre la séance" : "Nouvelle séance"} readOnly={readOnly} cloudLabel={cloudLabel} onLogout={supabase && cloudUser ? logout : undefined} level={xp.level}>
+  return <AppShell page={page} onNavigate={setPage} onStart={readOnly ? undefined : startWorkout} startLabel={draft ? "Reprendre la séance" : "Nouvelle séance"} readOnly={readOnly} cloudLabel={cloudLabel} onLogout={supabase && cloudUser ? logout : undefined}>
     {page === "home" && <Dashboard workouts={workouts} onStart={readOnly ? undefined : startWorkout} onNavigate={setPage} hasDraft={!readOnly && Boolean(draft)} dailyLogs={dailyLogs} xp={xp}/>}
-    {page === "workout" && !readOnly && draft && <WorkoutTracker draft={draft} exercises={exercises} onChange={setDraft} onSave={finishWorkout} onCancel={() => setPage("home")}/>}
+    {page === "lab" && <LabO hasDraft={!readOnly && Boolean(draft)} draftTitle={draft?.title} onStart={startPlannedWorkout} onResume={() => setPage("workout")}/>}
+    {page === "workout" && !readOnly && draft && <WorkoutTracker draft={draft} exercises={exercises} onChange={setDraft} onSave={finishWorkout} onCancel={() => setPage("lab")}/>}
     {page === "workout" && !readOnly && !draft && <div className="empty-state"><div className="empty-plus"><Dumbbell size={19}/></div><strong>Prêt à t’entraîner ?</strong><span>Crée une séance et note tes performances en direct.</span><button className="button button-primary" onClick={startWorkout}><Dumbbell size={15}/> Démarrer une séance</button></div>}
     {page === "history" && <History workouts={workouts} onEdit={readOnly ? undefined : editWorkout} onDelete={readOnly ? undefined : removeWorkout}/>}
     {page === "datarium" && <Datarium logs={dailyLogs} onSave={saveDailyLog} readOnly={readOnly}/>}
