@@ -15,8 +15,12 @@ export type CloudSnapshot = {
 
 export async function loadCloudData() {
   if (!supabase) throw new Error("Supabase n'est pas configuré.");
+  const { data: { user }, error: userError } = await supabase.auth.getUser();
+  if (userError) throw userError;
+  if (!user) throw new Error("Session Supabase expirée.");
+
   const [profileResult, exerciseResult, workoutResult, dailyLogResult] = await Promise.all([
-    supabase.from("profiles").select("role").single(),
+    supabase.from("profiles").select("role").eq("id", user.id).single(),
     supabase.from("exercises").select("id,name,muscle_group,category,equipment").order("name"),
     supabase.from("workouts").select("id,title,started_at,ended_at,notes,workout_exercises(id,exercise_id,exercise_name,note,order_index,sets(id,set_number,reps,weight,rpe,notes))").order("started_at", { ascending: false }),
     supabase.from("daily_logs").select("log_date,body_weight,calories,steps").order("log_date"),
@@ -30,18 +34,14 @@ export async function loadCloudData() {
     id: row.id, name: row.name, muscleGroup: row.muscle_group, category: row.category, equipment: row.equipment,
   }));
   if (!exercises.length && role === "athlete") {
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
-    if (userError) throw userError;
-    if (user) {
-      const defaults = seedExercises.map((exercise) => ({
-        id: crypto.randomUUID(), owner_id: user.id, name: exercise.name, muscle_group: exercise.muscleGroup, category: exercise.category, equipment: exercise.equipment,
-      }));
-      const { error } = await supabase.from("exercises").upsert(defaults, { onConflict: "owner_id,name", ignoreDuplicates: true });
-      if (error) throw error;
-      const { data: seeded, error: seedReadError } = await supabase.from("exercises").select("id,name,muscle_group,category,equipment").order("name");
-      if (seedReadError) throw seedReadError;
-      exercises = (seeded ?? []).map((row) => ({ id: row.id, name: row.name, muscleGroup: row.muscle_group, category: row.category, equipment: row.equipment }));
-    }
+    const defaults = seedExercises.map((exercise) => ({
+      id: crypto.randomUUID(), owner_id: user.id, name: exercise.name, muscle_group: exercise.muscleGroup, category: exercise.category, equipment: exercise.equipment,
+    }));
+    const { error } = await supabase.from("exercises").upsert(defaults, { onConflict: "owner_id,name", ignoreDuplicates: true });
+    if (error) throw error;
+    const { data: seeded, error: seedReadError } = await supabase.from("exercises").select("id,name,muscle_group,category,equipment").order("name");
+    if (seedReadError) throw seedReadError;
+    exercises = (seeded ?? []).map((row) => ({ id: row.id, name: row.name, muscleGroup: row.muscle_group, category: row.category, equipment: row.equipment }));
   }
   const workouts: Workout[] = (workoutResult.data ?? []).map((row) => ({
     id: row.id, title: row.title, startedAt: row.started_at, endedAt: row.ended_at ?? undefined, notes: row.notes ?? "",
@@ -158,3 +158,4 @@ export async function deleteCloudExercise(id: string) {
   const { error } = await supabase.from("exercises").delete().eq("id", id);
   if (error) throw error;
 }
+
