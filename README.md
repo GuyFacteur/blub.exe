@@ -32,7 +32,7 @@ Sans configuration Supabase, les séances, exercices et relevés Datarium resten
 
 ## Installer sur un téléphone
 
-L’application est publiée ici : <https://guyfacteur.github.io/repere-sportif-v1/>. Ouvre ce lien dans le navigateur du téléphone, puis ajoute AquaHUB à l’écran d’accueil :
+L’application est publiée ici : <https://guyfacteur.github.io/blub.exe/>. Ouvre ce lien dans le navigateur du téléphone, puis ajoute AquaHUB à l’écran d’accueil :
 
 - **iPhone / iPad** : ouvre le lien dans Safari, touche **Partager**, puis **Sur l’écran d’accueil** et **Ajouter**.
 - **Android** : ouvre le lien dans Chrome, touche le menu **⋮**, puis **Installer l’application** ou **Ajouter à l’écran d’accueil**.
@@ -50,7 +50,7 @@ L’icône AquaHUB apparaît ensuite comme une application et s’ouvre sans la 
    VITE_SUPABASE_ANON_KEY=TA_CLE_PUBLIQUE
    ```
 
-4. Active la connexion e-mail par OTP/magic link dans **Authentication → Providers**. Dans **URL Configuration**, définis l’adresse `https://guyfacteur.github.io/repere-sportif-v1/` comme URL principale et autorise cette adresse et `http://localhost:5173/**` dans les redirections.
+4. Active la connexion e-mail par OTP/magic link dans **Authentication → Providers**. Dans **URL Configuration**, définis l’adresse `https://guyfacteur.github.io/blub.exe/` comme URL principale et autorise cette adresse et `http://localhost:5173/**` dans les redirections.
 5. Redémarre le serveur Vite puis connecte-toi avec l’adresse autorisée. La première bibliothèque Supabase reçoit un jeu de mouvements de démonstration.
 
 La clé `anon`/publishable est faite pour être utilisée côté navigateur : les permissions sont contrôlées par RLS. Ne mets jamais une clé `service_role` ou un secret Supabase dans `.env.local`, dans le dépôt ou dans les variables `VITE_*`.
@@ -81,3 +81,4 @@ Vite utilise des chemins relatifs pour fonctionner aussi bien sur `nom.github.io
 Le brouillon est sauvegardé sur l’appareil au fil de la séance. Une séance terminée est enregistrée localement puis envoyée à Supabase lorsque la connexion cloud est active. Supabase stocke le profil, la bibliothèque, les séances, leurs exercices et séries, ainsi que les relevés quotidiens dans des tables séparées. La RPC `save_workout` sauvegarde une séance et son contenu dans une transaction.
 
 La synchronisation cloud nécessite une session active et une connexion Internet. Realtime actualise les séances, exercices et relevés Datarium sur les autres appareils connectés. L’XP est recalculée à partir des données synchronisées. Un brouillon de séance reste propre à l’appareil jusqu’à son enregistrement. En cas d’échec d’envoi, un message signale que la copie locale a été conservée.
+
