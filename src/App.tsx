@@ -9,8 +9,9 @@ import WorkoutTracker from "./pages/WorkoutTracker";
 import History from "./pages/History";
 import Datarium from "./pages/Datarium";
 import Evolution from "./pages/Evolution";
+import FamilyData from "./pages/FamilyData";
 import { loadLocalDailyLogs, loadLocalDraft, loadLocalExercises, loadLocalWorkouts, saveLocalDailyLogs, saveLocalDraft, saveLocalExercises, saveLocalWorkouts } from "./data/local";
-import { deleteCloudWorkout, loadCloudData, mergeLocalDataIntoCloud, saveCloudDailyLog, saveCloudWorkout, supabase } from "./data/cloud";
+import { deleteCloudWorkout, loadCloudData, loadSharedProfiles, mergeLocalDataIntoCloud, saveCloudDailyLog, saveCloudWorkout, supabase, type SharedProfile } from "./data/cloud";
 import { createWorkoutFromPlan, type PlannedSession } from "./data/trainingBlock";
 import { calculateXp } from "./lib/aquarium";
 import { formatDate } from "./lib/format";
@@ -52,6 +53,7 @@ export default function App() {
   const [cloudStatus, setCloudStatus] = useState<CloudStatus>(supabase ? "loading" : "local");
   const [cloudUser, setCloudUser] = useState<{ id: string; email: string } | null>(null);
   const [cloudRole, setCloudRole] = useState<"athlete" | "viewer">("athlete");
+  const [sharedProfiles, setSharedProfiles] = useState<SharedProfile[]>([]);
   const [localScope, setLocalScope] = useState("local");
   const [toast, setToast] = useState<ToastState>(null);
   const [email, setEmail] = useState("");
@@ -65,18 +67,21 @@ export default function App() {
     const sync = async (session: Session | null) => {
       const currentVersion = ++syncVersion;
       if (!session) {
+        setPage("home"); setSharedProfiles([]);
         setCloudUser(null); setCloudRole("athlete"); setLocalScope("local");
         setWorkouts(loadLocalWorkouts("local")); setExercises(loadLocalExercises("local")); setDailyLogs(loadLocalDailyLogs("local")); setDraft(loadLocalDraft("local"));
         setCloudStatus("signedOut"); return;
       }
+      setPage("home"); setSharedProfiles([]);
       setCloudUser({ id: session.user.id, email: session.user.email ?? "Compte connecté" }); setCloudRole("athlete"); setCloudStatus("loading");
       setLocalScope(session.user.id);
       const local = localSnapshot(session.user.id);
       setWorkouts(local.workouts); setExercises(local.exercises); setDailyLogs(local.dailyLogs); setDraft(local.draft);
       try {
-        const cloud = await loadCloudData();
+        const [cloud, shared] = await Promise.all([loadCloudData(), loadSharedProfiles()]);
         const data = await mergeLocalDataIntoCloud(local, cloud);
         if (!active || currentVersion !== syncVersion) return;
+        setSharedProfiles(shared);
         setExercises(data.exercises); setWorkouts(data.workouts); setDailyLogs(data.dailyLogs); setCloudRole(data.role);
         if (data.role === "viewer") setDraft(null);
         saveLocalExercises(data.exercises, session.user.id); saveLocalWorkouts(data.workouts, session.user.id); saveLocalDailyLogs(data.dailyLogs, session.user.id);
@@ -125,6 +130,7 @@ export default function App() {
   useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(null), 4200); return () => window.clearTimeout(timer); }, [toast]);
   const readOnly = Boolean(supabase && cloudStatus === "ready" && cloudRole === "viewer");
   useEffect(() => { if (readOnly && page === "workout") setPage("home"); }, [readOnly, page]);
+  useEffect(() => { if (!sharedProfiles.length && page === "family") setPage("home"); }, [sharedProfiles, page]);
 
   const startWorkout = () => { setDraft((current) => hasDraftProgress(current) ? current : newWorkout()); setPage("workout"); };
   const startPlannedWorkout = (session: PlannedSession) => {
@@ -202,7 +208,7 @@ export default function App() {
   }
 
   const cloudLabel = !supabase ? "Sur cet appareil" : readOnly ? "Lecture seule" : cloudStatus === "ready" ? "Synchronisé" : cloudStatus === "error" ? "À synchroniser" : "Connexion locale";
-  return <AppShell page={page} onNavigate={setPage} onStart={readOnly ? undefined : startWorkout} startLabel={hasDraftProgress(draft) ? "Reprendre la séance" : "Nouvelle séance"} readOnly={readOnly} cloudLabel={cloudLabel} onLogout={supabase && cloudUser ? logout : undefined}>
+  return <AppShell page={page} onNavigate={setPage} onStart={readOnly ? undefined : startWorkout} startLabel={hasDraftProgress(draft) ? "Reprendre la séance" : "Nouvelle séance"} readOnly={readOnly} showFamily={sharedProfiles.length > 0} cloudLabel={cloudLabel} onLogout={supabase && cloudUser ? logout : undefined}>
     {page === "home" && <Dashboard workouts={workouts} onStart={readOnly ? undefined : startWorkout} onNavigate={setPage} hasDraft={!readOnly && hasDraftProgress(draft)} dailyLogs={dailyLogs} xp={xp} levelScope={cloudUser?.id ?? localScope}/>}
     {page === "lab" && <LabO hasDraft={!readOnly && hasDraftProgress(draft)} draftTitle={draft?.title} onStart={startPlannedWorkout} onResume={() => setPage("workout")}/>}
     {page === "workout" && !readOnly && draft && <WorkoutTracker draft={draft} exercises={exercises} workouts={workouts} onChange={setDraft} onSave={finishWorkout} onCancel={() => setPage("lab")}/>}
@@ -210,6 +216,8 @@ export default function App() {
     {page === "history" && <History workouts={workouts} onEdit={readOnly ? undefined : editWorkout} onDelete={readOnly ? undefined : removeWorkout}/>}
     {page === "datarium" && <Datarium logs={dailyLogs} onSave={saveDailyLog} readOnly={readOnly}/>}
     {page === "progress" && <Evolution workouts={workouts} exercises={exercises} level={xp.level} totalXp={xp.totalXp}/>}
+    {page === "family" && sharedProfiles.length > 0 && <FamilyData profiles={sharedProfiles}/>}
     {toast && <Toast message={toast.message} kind={toast.kind} onClose={() => setToast(null)}/>}
   </AppShell>;
 }
+

@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
-import { CircleHelp, LogOut, Plus } from "lucide-react";
+import { CircleHelp, LogOut, Plus, UsersRound, type LucideIcon } from "lucide-react";
 import BubbleField from "./BubbleField";
 import type { Page } from "../types";
 
-const navigation: { id: Page; label: string; image: string }[] = [
+type NavigationItem = { id: Page; label: string; mobileLabel?: string; image?: string; icon?: LucideIcon };
+
+const navigation: NavigationItem[] = [
   { id: "home", label: "AquaHUB", image: "./images/aqua-hub.png" },
   { id: "lab", label: "Le Lab'O", image: "./images/lab-o.png" },
   { id: "history", label: "Carnet du Lab'O", image: "./images/carnet-labo.png" },
@@ -19,11 +21,15 @@ type Props = {
   children: ReactNode;
   cloudLabel: string;
   readOnly: boolean;
+  showFamily?: boolean;
   onLogout?: () => void;
 };
 
-export default function AppShell({ page, onNavigate, onStart, startLabel, children, cloudLabel, readOnly, onLogout }: Props) {
-  const visibleNavigation = readOnly ? navigation.filter((item) => item.id !== "lab") : navigation;
+export default function AppShell({ page, onNavigate, onStart, startLabel, children, cloudLabel, readOnly, showFamily = false, onLogout }: Props) {
+  const visibleNavigation = [
+    ...(readOnly ? navigation.filter((item) => item.id !== "lab") : navigation),
+    ...(showFamily ? [{ id: "family" as const, label: "Suivi de mon frère", mobileLabel: "Frère", icon: UsersRound }] : []),
+  ];
   const active = visibleNavigation.find((item) => item.id === page || (item.id === "lab" && page === "workout"));
   const activeId = active?.id;
   return (
@@ -35,9 +41,9 @@ export default function AppShell({ page, onNavigate, onStart, startLabel, childr
         </button>
         <div className="side-caption">AQUARIUM SPORTIF</div>
         <nav className="side-nav" aria-label="Navigation principale">
-          {visibleNavigation.map(({ id, label, image }) => (
+          {visibleNavigation.map(({ id, label, image, icon: Icon }) => (
             <button key={id} className={`nav-item ${activeId === id ? "active" : ""}`} onClick={() => onNavigate(id)}>
-              <img src={image} alt="" className="nav-icon" /><span>{label}</span>{id === "lab" && <span className="nav-dot" />}
+              {image ? <img src={image} alt="" className="nav-icon" /> : Icon && <Icon aria-hidden="true" className="nav-icon nav-icon-vector" />}<span>{label}</span>{id === "lab" && <span className="nav-dot" />}
             </button>
           ))}
         </nav>
@@ -55,13 +61,14 @@ export default function AppShell({ page, onNavigate, onStart, startLabel, childr
         <div className="page-content">{children}</div>
         <footer className="page-footer"><span>BLUB.EXE · AQUARIUM SPORTIF</span><span><CircleHelp size={13} /> Tes données, ton rythme.</span></footer>
       </main>
-      <nav className="mobile-nav" aria-label="Navigation mobile">
-        {visibleNavigation.map(({ id, label, image }) => (
+      <nav className={`mobile-nav ${showFamily ? "has-family" : ""}`} aria-label="Navigation mobile">
+        {visibleNavigation.map(({ id, label, mobileLabel, image, icon: Icon }) => (
           <button key={id} className={`mobile-nav-item ${activeId === id ? "active" : ""}`} onClick={() => onNavigate(id)}>
-            <img src={image} alt="" className="nav-icon" /><span>{label}</span>
+            {image ? <img src={image} alt="" className="nav-icon" /> : Icon && <Icon aria-hidden="true" className="nav-icon nav-icon-vector" />}<span>{mobileLabel ?? label}</span>
           </button>
         ))}
       </nav>
     </div>
   );
 }
+
