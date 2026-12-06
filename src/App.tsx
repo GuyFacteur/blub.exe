@@ -167,6 +167,12 @@ export default function App() {
     if (supabase && cloudUser) void deleteCloudWorkout(value.id).catch((error: unknown) => setToast({ kind: "error", message: `Suppression non synchronisée : ${error instanceof Error ? error.message : "erreur Supabase"}` }));
   };
   const editWorkout = (value: Workout) => { setDraft(value); setPage("workout"); };
+  const formatAuthError = (message: string) => {
+    if (message.toLowerCase().includes("email rate limit exceeded")) {
+      return "La limite d’envoi des e-mails de Supabase est atteinte. Aucun nouveau lien ne peut partir pour le moment. Configure un service d’envoi e-mail ou réessaie plus tard.";
+    }
+    return message;
+  };
   const sendMagicLink = async (event: FormEvent) => {
     event.preventDefault();
     if (!supabase || !email.trim()) return;
@@ -176,9 +182,9 @@ export default function App() {
         email: email.trim(),
         options: { emailRedirectTo: `${window.location.origin}${window.location.pathname}` },
       });
-      setAuthMessage(error ? error.message : "Lien envoyé. Consulte ta boîte mail pour te connecter.");
+      setAuthMessage(error ? formatAuthError(error.message) : "Lien envoyé. Consulte ta boîte mail pour te connecter.");
     } catch (error) {
-      setAuthMessage(error instanceof Error ? error.message : "Le lien n’a pas pu être envoyé.");
+      setAuthMessage(error instanceof Error ? formatAuthError(error.message) : "Le lien n’a pas pu être envoyé.");
     } finally { setAuthBusy(false); }
   };
   const logout = async () => {
