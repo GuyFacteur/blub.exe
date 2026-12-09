@@ -5,6 +5,7 @@ import { seedExercises } from "./seed";
 const url = import.meta.env.VITE_SUPABASE_URL?.trim();
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
 export const supabase = url && anonKey ? createClient(url, anonKey) : null;
+const UUID_PATTERN = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 export type CloudSnapshot = {
   exercises: Exercise[];
@@ -135,7 +136,9 @@ export async function saveCloudWorkout(workout: Workout) {
     p_workout: {
       id: workout.id, title: workout.title, started_at: workout.startedAt, ended_at: workout.endedAt ?? null, notes: workout.notes ?? "",
       exercises: workout.exercises.map((exercise, index) => ({
-        id: exercise.id, exercise_id: exercise.exerciseId || null, exercise_name: exercise.exerciseName, note: exercise.note ?? "", order_index: index,
+        // Planned exercises use stable slugs (for example `plan-chest-press`),
+        // while the database relation accepts only UUIDs from the exercise library.
+        id: exercise.id, exercise_id: UUID_PATTERN.test(exercise.exerciseId) ? exercise.exerciseId : null, exercise_name: exercise.exerciseName, note: exercise.note ?? "", order_index: index,
         sets: exercise.sets.map((set, setIndex) => ({ id: set.id, set_number: setIndex + 1, reps: set.reps, weight: set.weight, rpe: set.rpe ?? null, notes: set.notes ?? "" })),
       })),
     },
