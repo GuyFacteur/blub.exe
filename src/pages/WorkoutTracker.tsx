@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowDown, ArrowUp, Check, ChevronDown, Dumbbell, Plus, Tras
 import type { Exercise, TrainingSet, Workout, WorkoutExercise } from "../types";
 import { formatDate, formatWeight } from "../lib/format";
 import { effectiveSets } from "../lib/aquarium";
+import WorkoutTimer from "../components/WorkoutTimer";
 
 type Props = { draft: Workout; exercises: Exercise[]; workouts: Workout[]; onChange: (draft: Workout) => void; onSave: (workout: Workout) => void; onCancel: () => void };
 
@@ -84,7 +85,7 @@ export default function WorkoutTracker({ draft, exercises, workouts, onChange, o
   const removeExercise = (exerciseId: string) => onChange({ ...draft, exercises: draft.exercises.filter((exercise) => exercise.id !== exerciseId) });
 
   return <div className="tracker page-enter">
-    <div className="tracker-topline"><button className="back-button" onClick={onCancel}><ArrowLeft size={16} /> Retour</button><span className="live-pill"><span /> {isEditing ? "MODIFICATION" : "SÉANCE EN COURS"}</span></div>
+    <div className="tracker-topline"><button className="back-button" onClick={onCancel}><ArrowLeft size={16} /> Retour</button><div className="tracker-topline-status">{!isEditing && <WorkoutTimer startedAt={draft.startedAt} className="tracker-workout-timer"/>}<span className="live-pill"><span /> {isEditing ? "MODIFICATION" : "SÉANCE EN COURS"}</span></div></div>
     <div className="tracker-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> {isEditing ? "AJUSTER TES REPÈRES" : "À TOI DE JOUER"}</div><input className="workout-title-input" value={draft.title} onChange={(event) => onChange({ ...draft, title: event.target.value })} aria-label="Nom de la séance" maxLength={70} placeholder="Nom de la séance"/><p className="tracker-date">{formatDate(draft.startedAt, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p></div></div>
     <div className="tracker-layout">
       <div className="tracker-main">
@@ -126,3 +127,4 @@ export default function WorkoutTracker({ draft, exercises, workouts, onChange, o
     </div>
   </div>;
 }
+

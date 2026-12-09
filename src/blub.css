@@ -776,6 +776,26 @@ input::placeholder, textarea::placeholder { color: #86a4b0; }
 @keyframes xp-meter-glide { 0%,16% { left: -22%; opacity: 0; } 25% { opacity: .78; } 64% { opacity: .58; } 82%,100% { left: 108%; opacity: 0; } }
 @keyframes xp-reef-bubble { 0%,100% { opacity: .5; transform: translateY(1px); } 50% { opacity: 1; transform: translateY(-3px); } }
 
+/* Session timer and quick resume */
+.workout-timer { display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; font: 700 12px/1 "Segoe UI", "Segoe UI Variable", Tahoma, sans-serif; font-variant-numeric: tabular-nums; }
+.workout-timer svg { flex: 0 0 auto; }
+.tracker-topline-status { display: flex; align-items: center; justify-content: flex-end; gap: 9px; margin-left: auto; }
+.tracker-workout-timer { min-height: 31px; padding: 0 11px; border: 1px solid rgba(255,255,255,.9); border-radius: 999px; color: #155e79; background: linear-gradient(180deg,rgba(255,255,255,.92),rgba(216,245,249,.78)); box-shadow: inset 0 1px 2px white,0 3px 9px rgba(20,105,131,.1); }
+.tracker-workout-timer svg { color: #078eae; }
+.resume-workout-banner { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 18px; overflow: hidden; margin-bottom: 15px; padding: 14px 18px; border: 1px solid rgba(255,255,255,.96); border-radius: 17px; color: #f5fdff; background: linear-gradient(105deg,rgba(5,68,132,.97),rgba(5,131,172,.96) 58%,rgba(36,177,190,.93)); box-shadow: inset 0 1px 0 rgba(255,255,255,.76),0 8px 20px rgba(7,70,111,.2); }
+.resume-workout-banner::after { content: ""; position: absolute; top: -50%; right: 18%; width: 30%; height: 190%; transform: rotate(20deg); background: linear-gradient(90deg,transparent,rgba(255,255,255,.13),transparent); pointer-events: none; }
+.resume-workout-copy, .resume-workout-actions { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.resume-workout-icon { width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.9); border-radius: 13px; color: #e8fdff; background: linear-gradient(145deg,rgba(255,255,255,.27),rgba(115,228,237,.12)); box-shadow: inset 0 1px 4px rgba(255,255,255,.36),0 3px 9px rgba(0,39,91,.16); }
+.resume-workout-copy>div:last-child { display: grid; gap: 3px; min-width: 0; }
+.resume-workout-eyebrow { display: flex; align-items: center; gap: 6px; color: #a9eff7; font: 700 8px/1.2 var(--mono); letter-spacing: 1px; }
+.resume-workout-eyebrow>span { width: 6px; height: 6px; border-radius: 50%; background: #7dffcc; box-shadow: 0 0 7px rgba(125,255,204,.9); }
+.resume-workout-copy strong { overflow: hidden; color: #fff; font: 700 15px/1.25 var(--display); text-overflow: ellipsis; white-space: nowrap; }
+.resume-workout-copy small { color: rgba(224,248,255,.84); font-size: 9px; }
+.resume-workout-actions { flex: 0 0 auto; }
+.resume-workout-timer { min-height: 37px; padding: 0 11px; border: 1px solid rgba(225,252,255,.48); border-radius: 999px; color: #f3fdff; background: rgba(1,51,106,.3); box-shadow: inset 0 1px 3px rgba(255,255,255,.12); }
+.resume-workout-timer svg { color: #9ffaff; }
+.resume-workout-actions .button { min-height: 37px; font-size: 10px; }
+
 @media (max-width: 650px) {
   .hub-overview-grid { grid-template-columns: minmax(0,1fr); }
   .hub-training-stats { grid-template-columns: minmax(0,1fr); }
@@ -800,6 +820,14 @@ input::placeholder, textarea::placeholder { color: #86a4b0; }
   .level-widget-link { right: 5%; bottom: 96px; padding: 4px 7px; font-size: 8px; }
   .level-up-celebration { top: 9px; max-width: 76%; padding: 7px 10px; }
   .level-up-celebration strong { font-size: 9px; }
+  .resume-workout-banner { align-items: flex-start; flex-direction: column; gap: 12px; padding: 13px; }
+  .resume-workout-copy { gap: 9px; }
+  .resume-workout-icon { width: 37px; height: 37px; flex-basis: 37px; }
+  .resume-workout-actions { width: 100%; justify-content: space-between; }
+  .resume-workout-timer { min-height: 34px; font-size: 11px; }
+  .resume-workout-actions .button { flex: 1; justify-content: center; }
+  .tracker-topline-status { gap: 6px; }
+  .tracker-workout-timer { min-height: 29px; padding: 0 8px; font-size: 10px; }
 }
 
 @media (max-width: 850px) {

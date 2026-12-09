@@ -2,14 +2,15 @@ import { useEffect, useState } from "react";
 import { Activity, ArrowRight, Award, Flame, Footprints, LockKeyhole, Scale, Sparkles, Trophy, Utensils } from "lucide-react";
 import Blub from "../components/Blub";
 import EvolutionSprite from "../components/EvolutionSprite";
+import WorkoutTimer from "../components/WorkoutTimer";
 import { getBlubEvolution } from "../data/evolutions";
 import { calculateXp, effectiveSets, getLocalDateKey, levelThreshold } from "../lib/aquarium";
 import { formatWeight, getWeekStart, workoutVolume } from "../lib/format";
 import type { DailyLog, Page, Workout } from "../types";
 
-type Props = { workouts: Workout[]; onStart?: () => void; onNavigate: (page: Page) => void; hasDraft: boolean; dailyLogs: DailyLog[]; xp: ReturnType<typeof calculateXp>; levelScope: string };
+type Props = { workouts: Workout[]; onStart?: () => void; onNavigate: (page: Page) => void; hasDraft: boolean; draftTitle?: string; draftStartedAt?: string; dailyLogs: DailyLog[]; xp: ReturnType<typeof calculateXp>; levelScope: string };
 
-export default function Dashboard({ workouts, onStart, onNavigate, hasDraft, dailyLogs, xp, levelScope }: Props) {
+export default function Dashboard({ workouts, onStart, onNavigate, hasDraft, draftTitle, draftStartedAt, dailyLogs, xp, levelScope }: Props) {
   const [displayLevel, setDisplayLevel] = useState(xp.level);
   const [meterFillOverride, setMeterFillOverride] = useState<number | null>(null);
   const [isLevelingUp, setIsLevelingUp] = useState(false);
@@ -63,6 +64,10 @@ export default function Dashboard({ workouts, onStart, onNavigate, hasDraft, dai
   const shownProgress = meterFillOverride ?? xp.progress;
 
   return <div className="dashboard page-enter aquahub-page">
+    {hasDraft && draftStartedAt && onStart && <section className="panel resume-workout-banner" aria-label="Séance en cours">
+      <div className="resume-workout-copy"><span className="resume-workout-icon"><Activity size={20}/></span><div><div className="resume-workout-eyebrow"><span/> SÉANCE EN COURS</div><strong>{draftTitle?.trim() || "Ta séance"}</strong><small>Ton entraînement est sauvegardé sur cet appareil.</small></div></div>
+      <div className="resume-workout-actions"><WorkoutTimer startedAt={draftStartedAt} className="resume-workout-timer"/><button className="button button-primary" onClick={onStart}>Reprendre la séance <ArrowRight size={15}/></button></div>
+    </section>}
     <section className="hub-overview-grid">
       <div className="hub-level-column">
       <article className="panel hub-level-panel level-widget">
@@ -127,6 +132,7 @@ export default function Dashboard({ workouts, onStart, onNavigate, hasDraft, dai
       </article>
     </section>
 
-    <section className="panel recent-panel hub-recent-panel"><div className="panel-heading"><div><div className="eyebrow">GARDER LE CAP</div><h2>Séances récentes</h2></div><button className="text-button" onClick={() => onNavigate("history")}>Tout l’historique <ArrowRight size={15}/></button></div>{recent.length ? <div className="recent-list">{recent.map((workout) => <div className="recent-row" key={workout.id}><span className="recent-date"><strong>{new Intl.DateTimeFormat("fr-FR", { day: "2-digit" }).format(new Date(workout.startedAt))}</strong><small>{new Intl.DateTimeFormat("fr-FR", { month: "short" }).format(new Date(workout.startedAt)).replace(".", "")}</small></span><span className="recent-title"><strong>{workout.title}</strong><small>{workout.exercises.length} exercice{workout.exercises.length !== 1 ? "s" : ""} · {effectiveSets(workout)} séries effectives</small></span><span className="recent-volume">{formatWeight(workoutVolume(workout))}</span></div>)}</div> : <div className="empty-recent"><span className="empty-plus"><Blub size={36} level={xp.level}/></span><div><strong>Ton premier entraînement t’attend</strong><small>Le Lab’O garde tes séries et tes records.</small></div>{onStart && <button className="button button-subtle" onClick={() => onNavigate("lab")}>{hasDraft ? "Reprendre" : "Commencer"} <ArrowRight size={14}/></button>}</div>}</section>
+    <section className="panel recent-panel hub-recent-panel"><div className="panel-heading"><div><div className="eyebrow">GARDER LE CAP</div><h2>Séances récentes</h2></div><button className="text-button" onClick={() => onNavigate("history")}>Tout l’historique <ArrowRight size={15}/></button></div>{recent.length ? <div className="recent-list">{recent.map((workout) => <div className="recent-row" key={workout.id}><span className="recent-date"><strong>{new Intl.DateTimeFormat("fr-FR", { day: "2-digit" }).format(new Date(workout.startedAt))}</strong><small>{new Intl.DateTimeFormat("fr-FR", { month: "short" }).format(new Date(workout.startedAt)).replace(".", "")}</small></span><span className="recent-title"><strong>{workout.title}</strong><small>{workout.exercises.length} exercice{workout.exercises.length !== 1 ? "s" : ""} · {effectiveSets(workout)} séries effectives</small></span><span className="recent-volume">{formatWeight(workoutVolume(workout))}</span></div>)}</div> : <div className="empty-recent"><span className="empty-plus"><Blub size={36} level={xp.level}/></span><div><strong>Ton premier entraînement t’attend</strong><small>Le Lab’O garde tes séries et tes records.</small></div>{onStart && <button className="button button-subtle" onClick={hasDraft ? onStart : () => onNavigate("lab")}>{hasDraft ? "Reprendre" : "Commencer"} <ArrowRight size={14}/></button>}</div>}</section>
   </div>;
 }
+
